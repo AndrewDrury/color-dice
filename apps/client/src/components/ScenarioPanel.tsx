@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { DemoScenario } from "../demo-store";
 import { t } from "../i18n";
 import { Button } from "./Button";
@@ -53,7 +54,7 @@ const scenarioKey = (value: DemoScenario) =>
 export function ScenarioPanel({
   scenario,
   open,
-  onToggle,
+  onOpenChange,
   onScenario,
   onBack,
   onNext,
@@ -61,22 +62,58 @@ export function ScenarioPanel({
 }: {
   scenario: DemoScenario;
   open: boolean;
-  onToggle: () => void;
+  onOpenChange: (next: boolean) => void;
   onScenario: (scenario: DemoScenario) => void;
   onBack: () => void;
   onNext: () => void;
   onReset: () => void;
 }) {
+  const root = useRef<HTMLElement>(null);
+  const [pinned, setPinned] = useState(open);
+  useEffect(() => {
+    if (!open) setPinned(false);
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      const node = root.current;
+      if (!node?.contains(event.target as Node)) {
+        setPinned(false);
+        onOpenChange(false);
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open, onOpenChange]);
+
   return (
-    <section class="demo-scenarios" aria-label={t("demo.scenario")} data-testid="scenario-panel">
+    <section
+      ref={root}
+      class="demo-scenarios"
+      aria-label={t("demo.scenario")}
+      data-testid="scenario-panel"
+      onPointerEnter={() => {
+        if (!pinned) onOpenChange(true);
+      }}
+      onPointerLeave={() => {
+        if (!pinned) onOpenChange(false);
+      }}
+    >
       <div class="demo-scenario-head">
-        <strong>{t("demo.scenario")}</strong>
         <Button
           type="button"
           aria-expanded={open ? "true" : "false"}
           aria-controls="demo-scenario-grid"
           aria-label={open ? t("demo.hidePanel") : t("demo.showPanel")}
-          onClick={onToggle}
+          onClick={() => {
+            if (open && pinned) {
+              setPinned(false);
+              onOpenChange(false);
+              return;
+            }
+            setPinned(true);
+            onOpenChange(true);
+          }}
         >
           {open ? t("demo.hidePanel") : t("demo.showPanel")}
         </Button>

@@ -30,6 +30,8 @@ export interface RoomMeta {
   finishedAt: number | null;
   /** +1 on every accepted change. */
   version: number;
+  /** Most recent recoverable CPU stall/error. Persisted so reconnect/replay keeps the valid state. */
+  cpuError?: { at: number; seatId: string; phase: string; message: string };
 }
 
 export interface SeatRecord {
@@ -81,6 +83,9 @@ export interface RollOffState {
   round: number;
   current: (number | null)[];
   completed: number[][];
+  /** Wall-clock state timestamps used by the server alarm guard. */
+  startedAt?: number;
+  updatedAt?: number;
 }
 
 export const ROLL_OFF_KEY = "rollOff";

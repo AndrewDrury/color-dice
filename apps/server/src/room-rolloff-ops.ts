@@ -26,6 +26,8 @@ import {
 import { loadDice } from "./test-hooks";
 
 export type RollOffError = { code: ErrorCode; reason?: string };
+export const ROLL_OFF_TIMEOUT_MS = 20_000;
+type DiceState = { dice: DiceSource; save(): Promise<void> };
 
 export interface RollOffDeps {
   env(): { ALLOW_TEST_HOOKS?: string };
@@ -61,8 +63,18 @@ export class RollOffOps {
     if (ro.current[me.seatIndex] !== null) {
       return { code: "E_INVALID_COMMAND", reason: "already rolled" };
     }
-    const dice = await loadDice(this.d.env(), this.d.storage);
-    ro.current[me.seatIndex] = rollFace(dice.dice);
+    ro.updatedAt = Date.now();
+    let dice: DiceState;
+    try {
+      dice = await loadDice(this.d.env(), this.d.storage);
+      ro.current[me.seatIndex] = rollFace(dice.dice);
+    } catch (e) {
+      console.error("CPU/human roll-off roll failed", e);
+      this.resetRound(ro, e instanceof Error ? e.message : "roll failed");
+      await this.d.storage.put("rollOff", ro);
+      await this.d.commit(meta, seats);
+      return { code: "E_INVALID_COMMAND", reason: "roll failed" };
+    }
     await this.settle(meta, seats, ro, dice);
     return null;
   }
@@ -73,6 +85,30 @@ export class RollOffOps {
     if (!ro) return false;
     const dice = await loadDice(this.d.env(), this.d.storage);
     await this.settle(meta, seats, ro, dice);
+    return true;
+  }
+
+  /** Alarm guard: at the timeout, server-roll every outstanding face and settle once. */
+  async guard(meta: RoomMeta, seats: SeatRecord[]): Promise<boolean> {
+    const ro = await this.d.store.getRollOff();
+    if (!ro) return false;
+    const elapsed = Date.now() - (ro.updatedAt ?? ro.startedAt ?? Date.now());
+    if (elapsed < ROLL_OFF_TIMEOUT_MS) return true;
+    let dice: DiceState;
+    try {
+      dice = await loadDice(this.d.env(), this.d.storage);
+      for (let seat = 0; seat < ro.current.length; seat++) {
+        if (ro.current[seat] === null) ro.current[seat] = rollFace(dice.dice);
+      }
+      ro.updatedAt = Date.now();
+      await this.settle(meta, seats, ro, dice);
+    } catch (e) {
+      console.error("roll-off progress timeout failed", e);
+      this.resetRound(ro, e instanceof Error ? e.message : "timeout");
+      ro.updatedAt = Date.now();
+      await this.d.storage.put("rollOff", ro);
+      await this.d.commit(meta, seats);
+    }
     return true;
   }
 

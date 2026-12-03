@@ -279,11 +279,13 @@ describe("host-only actions", () => {
         ]);
         // No scripted dice: the players roll off themselves (T-NEW-2), so no engine state yet.
         expect(await state.storage.get("state")).toBeUndefined();
-        expect(await state.storage.get("rollOff")).toEqual({
-          round: 1,
-          current: [null, null],
-          completed: [],
-        });
+        expect(await state.storage.get("rollOff")).toEqual(
+          expect.objectContaining({
+            round: 1,
+            current: [null, null],
+            completed: [],
+          }),
+        );
       },
     );
   });

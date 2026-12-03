@@ -1,4 +1,4 @@
-import { createGame, toJSON } from "@cd/engine";
+import { createGame, type DiceSource, toJSON } from "@cd/engine";
 import type { ErrorCode, RematchOffer } from "@cd/protocol";
 import { REMATCH_OFFER_TTL_MS, REMATCH_RATE_MS } from "@cd/protocol";
 import type { Env } from "./env";
@@ -15,6 +15,13 @@ export interface RematchDeps {
   commit: (meta: RoomMeta, seats: SeatRecord[], state?: string) => Promise<void>;
   broadcast: (meta: RoomMeta, seats: SeatRecord[]) => Promise<void>;
   rearm: () => Promise<void>;
+  /** Continue a freshly-created CPU game inside the server queue. */
+  progressCpu?: (
+    meta: RoomMeta,
+    seats: SeatRecord[],
+    state: import("@cd/engine").GameState,
+    dice: { dice: DiceSource; save(): Promise<void> },
+  ) => Promise<void>;
 }
 
 function seatIdOf(ws: WebSocket): string | null {
@@ -200,10 +207,13 @@ export class RoomRematch {
       { dice: dice.dice },
     );
     if (!result.ok) return;
+    delete meta.cpuError;
+    await this.d.storage.delete("rollOff");
     meta.status = "playing";
     meta.finishedAt = null;
     await dice.save();
     await this.d.commit(meta, seats, toJSON(result.state));
     await this.broadcastOffer(meta, seats, "started");
+    await this.d.progressCpu?.(meta, seats, result.state, dice);
   }
 }

@@ -218,7 +218,7 @@ describe("Game integration", () => {
   });
   afterEach(cleanup);
 
-  it("pops up when a new turn starts live, is replaced, and hides at game over", async () => {
+  it("keeps turn updates in the move log and never overlays a turn summary card", async () => {
     act(() => {
       applyView(makeGameView({ version: 1, events: [started(1, 0), rolled, m1] }));
     });
@@ -227,13 +227,14 @@ describe("Game integration", () => {
     act(() => {
       applyView(makeGameView({ version: 2, events: [started(1, 0), rolled, m1, started(2, 1)] }));
     });
-    expect((await screen.findByTestId("turn-summary")).getAttribute("data-turn")).toBe("1");
+    expect(await screen.findByText("Turn 1")).toBeTruthy();
+    expect(screen.queryByTestId("turn-summary")).toBeNull();
     const t2: GameEvent[] = [started(1, 0), rolled, m1, started(2, 1), rolled, started(3, 0)];
     act(() => {
       applyView(makeGameView({ version: 3, events: t2 }));
     });
-    expect(screen.getAllByTestId("turn-summary").length).toBe(1);
-    expect(screen.getByTestId("turn-summary").getAttribute("data-turn")).toBe("2");
+    expect(screen.getByText("Turn 1")).toBeTruthy();
+    expect(screen.queryByTestId("turn-summary")).toBeNull();
     act(() => {
       applyView(makeGameView({ version: 4, phase: "GAME_OVER", events: t2 }));
     });

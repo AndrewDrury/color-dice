@@ -2,7 +2,6 @@ import type { Color } from "@cd/engine";
 import type { ViewMessage, ViewRow } from "@cd/protocol";
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { DemoBanner } from "./components/DemoBanner";
 import { LockPopup } from "./components/LockPopup";
 import { ResultsReveal } from "./components/ResultsReveal";
 import { RollOff } from "./components/RollOff";
@@ -332,8 +331,50 @@ export function DemoScreen() {
           leaving: false,
           setLeaving: () => undefined,
           liveRollOff: false,
+          stickyTopBar: true,
+          topBarAddon: h(
+            "span",
+            { class: "demo-inline-controls" },
+            h("button", { type: "button", class: "btn", onClick: exitDemo }, t("demo.exit")),
+            h(ScenarioPanel, {
+              scenario: demo.scenario,
+              open: panelOpen,
+              onOpenChange: setPanelOpen,
+              onScenario: changeScenario,
+              onBack: back,
+              onNext: next,
+              onReset: reset,
+            }),
+          ),
         })
       : null;
+  const usesBoard =
+    canonical !== "waiting" &&
+    canonical !== "rolloff-initial" &&
+    canonical !== "rolloff-tie" &&
+    canonical !== "rolloff-winner" &&
+    canonical !== "rolloff-lets-go" &&
+    canonical !== "winner-celebration" &&
+    canonical !== "dramatic-reveal";
+  const demoTopBar = h(
+    "header",
+    { class: ["g-top", "is-sticky", "demo-topbar"].join(" "), "data-testid": "demo-topbar" },
+    h("span", { class: "g-code" }, t("demo.badge")),
+    h(
+      "span",
+      { class: ["row", "demo-inline-controls"].join(" ") },
+      h("button", { type: "button", class: "btn", onClick: exitDemo }, t("demo.exit")),
+      h(ScenarioPanel, {
+        scenario: demo.scenario,
+        open: panelOpen,
+        onOpenChange: setPanelOpen,
+        onScenario: changeScenario,
+        onBack: back,
+        onNext: next,
+        onReset: reset,
+      }),
+    ),
+  );
 
   return h(
     "main",
@@ -343,16 +384,7 @@ export function DemoScreen() {
       "data-testid": "demo-view",
       "data-scenario": demo.scenario,
     },
-    h(DemoBanner, { onExit: exitDemo }),
-    h(ScenarioPanel, {
-      scenario: demo.scenario,
-      open: panelOpen,
-      onToggle: () => setPanelOpen((v) => !v),
-      onScenario: changeScenario,
-      onBack: back,
-      onNext: next,
-      onReset: reset,
-    }),
+    usesBoard ? null : demoTopBar,
     canonical === "waiting" && view
       ? h(
           "section",
@@ -423,6 +455,7 @@ export function DemoScreen() {
                   ? h(
                       "div",
                       { "data-testid": "demo-view-lock-first" },
+                      board,
                       h(LockPopup, {
                         queue: [
                           {
@@ -438,6 +471,7 @@ export function DemoScreen() {
                     ? h(
                         "div",
                         { "data-testid": "demo-view-lock-second" },
+                        board,
                         h(LockPopup, {
                           queue: [
                             {
