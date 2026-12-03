@@ -222,7 +222,7 @@ test("mobile: no horizontal scroll, reachable action bar, tap targets, dice, sta
     // Staging: tapping a legal box sends nothing, Submit does.
     const before = sentByB.filter((f) => !f.includes('"ping"')).length;
     await boxLocator(b.page, "RED", 7).tap();
-    await expect(b.page.locator(".g-submit")).toHaveText("Submit");
+    await expect(b.page.locator(".g-submit .g-btn-main")).toHaveText("Submit");
     await settle(b.page);
     expect(sentByB.filter((f) => !f.includes('"ping"')).length).toBe(before);
     await b.page.locator(".g-submit").tap();

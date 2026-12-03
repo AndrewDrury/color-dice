@@ -177,6 +177,27 @@ describe("candidates (D-L3, D-L5)", () => {
 });
 
 describe("selection in the game screen (T-NEW-19)", () => {
+  it("number keys cycle selectable dice through scorecard rows and deselect", () => {
+    show(makeGameView({ phase: "ACTION_2", active: 0, legal2: [
+      { whiteDie: 0, color: "RED", number: 8 },
+      { whiteDie: 1, color: "YELLOW", number: 8 },
+      { whiteDie: 0, color: "GREEN", number: 8 },
+      { whiteDie: 1, color: "BLUE", number: 8 },
+    ] }));
+    render(<Game code={CODE} />);
+
+    fireEvent.keyDown(document, { key: "8" });
+    expect(box("Red 8, can mark, step 2").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(document, { key: "8" });
+    expect(box("Yellow 8, can mark, step 2").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(document, { key: "8" });
+    expect(box("Green 8, can mark, step 2").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(document, { key: "8" });
+    expect(box("Blue 8, can mark, step 2").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(document, { key: "8" });
+    expect(document.querySelector(".g-box.is-staged")).toBeNull();
+  });
+
   it("previews candidates before anything is selected, with distinct styles", () => {
     show(makeGameView({ legal1: ["RED"] }));
     render(<Game code={CODE} />);
@@ -267,7 +288,9 @@ describe("selection in the game screen (T-NEW-19)", () => {
     show(makeGameView({ legal1: ["RED"] }));
     render(<Game code={CODE} />);
     const labels = () =>
-      [...document.querySelectorAll(".g-actions button")].map((b) => b.textContent);
+      [...document.querySelectorAll(".g-actions button")].map(
+        (b) => b.querySelector(".g-btn-main")?.textContent ?? b.textContent,
+      );
     expect(labels()).toEqual(["Pass (−5)"]);
     fireEvent.click(box("Red 8, can mark"));
     expect(labels()).toEqual(["Undo", "Submit"]);

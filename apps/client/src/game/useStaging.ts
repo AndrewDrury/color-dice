@@ -3,6 +3,7 @@ import type { Color } from "@cd/engine";
 import type { ClientMessage, ViewMessage } from "@cd/protocol";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { feedback } from "../fx/feedback";
+import { modalOpen } from "../fx/modal";
 import { t } from "../i18n";
 import { showToast } from "../store";
 import { boxKey } from "./model";
@@ -143,11 +144,81 @@ export function useStaging(view: ViewMessage, send: (m: ClientMessage) => boolea
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.repeat ||
+        modalOpen() ||
+        (e.target instanceof HTMLElement &&
+          (e.target.isContentEditable ||
+            e.target.tagName === "INPUT" ||
+            e.target.tagName === "TEXTAREA" ||
+            e.target.tagName === "SELECT"))
+      ) {
+        return;
+      }
       const s = latest.current.staged;
       if (e.key === "Escape" && (s.s1 || s.s2)) setStaged(NONE);
       else if (e.key === "Enter" && (s.s1 || s.s2)) {
         const el = document.activeElement;
         if (!el || el === document.body) submit();
+      }
+      else if (/^[0-9]$/.test(e.key) || e.key === "-" || e.key === "=") {
+        const number =
+          e.key === "0" ? 10 :
+          e.key === "-" ? 11 :
+          e.key === "=" ? 12 :
+          Number(e.key);
+        if (number < 2 || number > 12) return;
+        const v = latest.current.view;
+        if (!currentStep(v)) return;
+        const c = candidates(v, s.s1, s.s2);
+        const options: Mark[] = [];
+        for (const color of ["RED", "YELLOW", "GREEN", "BLUE"] as const) {
+          const key = boxKey(color, number);
+          if (c.white.has(key) || c.colour.has(key)) options.push({ color, number });
+        }
+        if (options.length === 0) {
+          setShake((n) => n + 1);
+          feedback("error");
+          navigator.vibrate?.(35);
+          const sheet = document.querySelector<HTMLElement>(".g-sheet");
+          if (sheet) {
+            sheet.classList.remove("is-shaking");
+            void sheet.offsetWidth;
+            sheet.classList.add("is-shaking");
+            globalThis.setTimeout(() => sheet.classList.remove("is-shaking"), 320);
+          }
+          e.preventDefault();
+          return;
+        }
+
+        const selected =
+          (s.s1?.number === number ? s.s1 : null) ??
+          (s.s2?.number === number ? s.s2 : null);
+        if (!selected) {
+          const first = options[0];
+          if (!first) return;
+          const key = boxKey(first.color, first.number);
+          if (c.white.has(key)) setStaged({ s1: first, s2: s.s2 });
+          else setStaged({ s1: s.s1, s2: first });
+        } else {
+          const selectedIndex = options.findIndex((o) => sameMark(o, selected));
+          const next = selectedIndex < 0 ? options[0] : options[selectedIndex + 1] ?? null;
+          if (!next) {
+            if (sameMark(s.s1, selected)) setStaged({ s1: null, s2: s.s2 });
+            else setStaged({ s1: s.s1, s2: null });
+          } else {
+            const nextKey = boxKey(next.color, next.number);
+            if (sameMark(s.s1, selected)) setStaged({ s1: next, s2: s.s2 });
+            else if (c.colour.has(nextKey) || sameMark(s.s2, selected))
+              setStaged({ s1: s.s1, s2: next });
+            else setStaged({ s1: next, s2: s.s2 });
+          }
+        }
+        feedback("pick");
+        e.preventDefault();
       }
     };
     // Tapping outside the sheet and action bar cancels.

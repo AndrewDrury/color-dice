@@ -495,6 +495,47 @@ export class RoomPlay {
       }
       if (next.phase === "GAME_OVER") return;
       if (pausedSeatIds(seats, this.d.sockets(), next).length > 0) return;
+      if (next.phase === "ACTION_1") {
+        const active = next.turn?.activeSeat;
+        const undecidedCpu = seats.find(
+          (seat) =>
+            seat.kind === "cpu" &&
+            seat.seatIndex !== null &&
+            seat.left !== true &&
+            seat.seatIndex !== active &&
+            next.turn &&
+            !Object.hasOwn(next.turn.action1Decisions, playerId(seat.seatIndex)),
+        );
+        if (undecidedCpu?.seatIndex !== null && undecidedCpu?.seatIndex !== undefined) {
+          const cpuSeat = undecidedCpu.seatIndex;
+          const decision = cpuAction1(next, cpuSeat);
+          const before = toJSON(next);
+          const result = dispatch(
+            next,
+            { type: "ACTION1", playerId: playerId(cpuSeat), decision },
+            dice.dice,
+          );
+          if (!result.ok) {
+            await this.persistCpuError(
+              meta,
+              seats,
+              next,
+              `CPU Action 1 dispatch failed: ${result.error.code}`,
+            );
+            return;
+          }
+          next = autopass(result.state, leftSeats(seats), dice.dice);
+          if (toJSON(next) === before) {
+            await this.persistCpuError(meta, seats, next, "CPU Action 1 made no state progress");
+            return;
+          }
+          await dice.save();
+          await this.d.commit(meta, seats, toJSON(next));
+          const paceMs = this.d.env().ALLOW_TEST_HOOKS === "1" ? 0 : 650;
+          if (paceMs > 0) await new Promise<void>((resolve) => setTimeout(resolve, paceMs));
+          continue;
+        }
+      }
       const active = next.turn?.activeSeat;
       if (active === undefined) return;
       const cpu = seats.find((s) => s.kind === "cpu" && s.seatIndex === active);
@@ -505,6 +546,7 @@ export class RoomPlay {
           command = { type: "ROLL", playerId: playerId(active) };
         } else if (next.phase === "ACTION_1") {
           const cpuView = viewFor(next, active);
+          if (cpuView.you.pendingAction2 !== null) return;
           if (cpuView.you.action1Decision !== null) {
             const decision = cpuAction2(next, active);
             command = { type: "ACTION2", playerId: playerId(active), decision };
@@ -541,8 +583,31 @@ export class RoomPlay {
         return;
       }
       if (!result.ok) {
-        await this.persistCpuError(meta, seats, next, `CPU dispatch failed: ${result.error.code}`);
-        return;
+        // Never leave a CPU turn stuck. A command-level failure is recovered by
+        // passing; if passing is also illegal, re-arm the watchdog and retry.
+        const fallback =
+          next.phase === "AWAIT_ROLL"
+            ? ({ type: "ROLL", playerId: playerId(active) } as const)
+            : next.phase === "ACTION_1"
+              ? ({
+                  type: "ACTION1",
+                  playerId: playerId(active),
+                  decision: { kind: "PASS" },
+                } as const)
+              : next.phase === "ACTION_2"
+                ? ({
+                    type: "ACTION2",
+                    playerId: playerId(active),
+                    decision: { kind: "PASS" },
+                  } as const)
+                : null;
+        if (!fallback) return;
+        const recovery = dispatch(next, fallback, dice.dice);
+        if (!recovery.ok) {
+          await this.persistCpuError(meta, seats, next, `CPU dispatch failed: ${result.error.code}`);
+          return;
+        }
+        result = recovery;
       }
       next = autopass(result.state, leftSeats(seats), dice.dice);
       if (toJSON(next) === before) {

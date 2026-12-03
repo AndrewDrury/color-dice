@@ -255,6 +255,7 @@ export function Home({ route }: HomeProps) {
                   max={MAX_PLAYERS}
                   step={1}
                   inputmode="numeric"
+                  style={{ minHeight: "44px" }}
                   value={String(setupPlayers)}
                   aria-label={t("home.setupPlayers")}
                   onInput={(e) => {
@@ -265,18 +266,6 @@ export function Home({ route }: HomeProps) {
                   }}
                 />
               </label>
-              <Button
-                onClick={() => {
-                  const url = new URL(globalThis.location.href);
-                  url.search = "";
-                  url.hash = "";
-                  url.searchParams.set("setup", "1");
-                  url.searchParams.set("players", String(setupPlayers));
-                  void navigator.clipboard?.writeText(url.href);
-                }}
-              >
-                {t("home.copySetupLink")}
-              </Button>
             </div>
           </div>
           <GameList games={games} onJoin={(g) => openCode(g.code)} />
