@@ -1,6 +1,5 @@
 /** One number box of your sheet (H2 styles; a real `<button>` for H13). */
 import type { BoxStatus, Color } from "@cd/engine";
-import { useRef } from "preact/hooks";
 import { cssColor } from "../game/model";
 import { colorName, t } from "../i18n";
 import { LockIcon } from "./icons";
@@ -62,25 +61,6 @@ export function boxLabel(
 
 export function Box(p: BoxProps) {
   const { status, legal, staged } = p;
-  const touchHandledAt = useRef(0);
-  const stageTouch = () => {
-    if (p.disabled || !legal) return;
-    const now = Date.now();
-    if (now - touchHandledAt.current < 250) return;
-    touchHandledAt.current = now;
-    p.onPick();
-  };
-  const handlePointerUp = (e: PointerEvent) => {
-    if (e.pointerType === "touch") stageTouch();
-  };
-  const handleClick = (e: MouseEvent) => {
-    if (Date.now() - touchHandledAt.current < 800) {
-      touchHandledAt.current = 0;
-      e.preventDefault();
-      return;
-    }
-    p.onPick();
-  };
   const cls = [
     "g-box",
     `c-${cssColor(p.color)}`,
@@ -102,8 +82,7 @@ export function Box(p: BoxProps) {
       aria-pressed={staged ? "true" : undefined}
       aria-description={hint}
       disabled={p.disabled || !legal}
-      onPointerUp={handlePointerUp}
-      onClick={handleClick}
+      onClick={p.onPick}
       onMouseEnter={() => p.onHover?.(true)}
       onMouseLeave={() => p.onHover?.(false)}
       onFocus={() => p.onHover?.(true)}

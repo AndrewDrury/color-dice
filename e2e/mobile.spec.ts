@@ -248,6 +248,12 @@ test("mobile: no horizontal scroll, reachable action bar, tap targets, dice, sta
     await red7.tap();
     await expect(red7).toHaveAttribute("aria-pressed", "true", { timeout: 3000 });
     await expect(b.page.locator(".g-submit .g-btn-main")).toHaveText("Submit");
+    await red7.tap();
+    await expect(red7).not.toHaveAttribute("aria-pressed", "true");
+    await expect(b.page.locator(".g-submit .g-btn-main")).not.toHaveText("Submit");
+    await red7.tap();
+    await expect(red7).toHaveAttribute("aria-pressed", "true", { timeout: 3000 });
+    await expect(b.page.locator(".g-submit .g-btn-main")).toHaveText("Submit");
     await settle(b.page);
     expect(sentByB.filter((f) => !f.includes('"ping"')).length).toBe(before);
     await b.page.locator(".g-submit").tap();

@@ -39,10 +39,13 @@ export function useStaging(view: ViewMessage, send: (m: ClientMessage) => boolea
   const latest = useRef({ view, staged, sent });
   latest.current = { view, staged, sent };
   const sentAt = useRef<string | null>(null);
+  const ignoreOutsideUntil = useRef(0);
   /** Colour of the last early step-2 mark you sent (for the "was just locked" toast). */
   const lastEarly = useRef<Color | null>(null);
   const setStaged = (s: Staged) => {
     latest.current.staged = s;
+    if (s.s1 || s.s2) ignoreOutsideUntil.current = Date.now() + 800;
+    else ignoreOutsideUntil.current = 0;
     setStagedState(s);
   };
 
@@ -54,10 +57,6 @@ export function useStaging(view: ViewMessage, send: (m: ClientMessage) => boolea
     const cur = latest.current.staged;
     if (!cur.s1 && !cur.s2) return;
     const c = candidates(view, cur.s1, null);
-    if (typeof document !== "undefined") {
-      document.documentElement.dataset.stagingEffect =
-        cur.s1 ? `${cur.s1.color}:${cur.s1.number}` : cur.s2 ? `${cur.s2.color}:${cur.s2.number}` : "none";
-    }
     const ok1 =
       !cur.s1 || (currentStep(view) === 1 && c.white.has(boxKey(cur.s1.color, cur.s1.number)));
     const ok2 = !cur.s2 || submitMessage(view, cur.s1, cur.s2) !== null;
@@ -225,11 +224,15 @@ export function useStaging(view: ViewMessage, send: (m: ClientMessage) => boolea
         e.preventDefault();
       }
     };
-    // Tapping outside the sheet and action bar cancels.
+    // Tapping outside the sheet and action bar cancels. Ignore synthetic document/body clicks:
+    // Safari can emit those after a native box click, and they must not erase the committed mark.
     const click = (e: MouseEvent) => {
       const s = latest.current.staged;
-      const el = e.target as Element | null;
-      if ((s.s1 || s.s2) && !el?.closest(".g-sheet, .g-actionbar")) setStaged(NONE);
+      if (Date.now() < ignoreOutsideUntil.current) return;
+      if (!(s.s1 || s.s2) || !(e.target instanceof Element)) return;
+      const el = e.target;
+      if (el === document.body || el === document.documentElement) return;
+      if (!el.closest(".g-sheet, .g-actionbar")) setStaged(NONE);
     };
     document.addEventListener("keydown", key);
     document.addEventListener("click", click);
