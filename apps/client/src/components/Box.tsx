@@ -62,19 +62,23 @@ export function boxLabel(
 
 export function Box(p: BoxProps) {
   const { status, legal, staged } = p;
-  const suppressClickUntil = useRef(0);
-  const handlePointerDown = (e: PointerEvent) => {
-    if (e.pointerType !== "touch" || p.disabled || !legal) return;
-    suppressClickUntil.current = Date.now() + 800;
+  const touchHandledAt = useRef(0);
+  const stageTouch = () => {
+    if (p.disabled || !legal) return;
+    const now = Date.now();
+    if (now - touchHandledAt.current < 250) return;
+    touchHandledAt.current = now;
     p.onPick();
   };
+  const handlePointerUp = (e: PointerEvent) => {
+    if (e.pointerType === "touch") stageTouch();
+  };
   const handleClick = (e: MouseEvent) => {
-    if (Date.now() < suppressClickUntil.current) {
-      suppressClickUntil.current = 0;
+    if (Date.now() - touchHandledAt.current < 800) {
+      touchHandledAt.current = 0;
       e.preventDefault();
       return;
     }
-    suppressClickUntil.current = 0;
     p.onPick();
   };
   const cls = [
@@ -98,7 +102,7 @@ export function Box(p: BoxProps) {
       aria-pressed={staged ? "true" : undefined}
       aria-description={hint}
       disabled={p.disabled || !legal}
-      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
       onClick={handleClick}
       onMouseEnter={() => p.onHover?.(true)}
       onMouseLeave={() => p.onHover?.(false)}

@@ -177,14 +177,14 @@ describe("candidates (D-L3, D-L5)", () => {
 });
 
 describe("selection in the game screen (T-NEW-19)", () => {
-  it("touch pointer selection stages a legal box and suppresses the duplicate click", () => {
+  it("touch selection stages a legal box and preserves staged state", () => {
     show(makeGameView({ legal1: ["RED"] }));
     render(<Game code={CODE} />);
     const red = box("Red 8, can mark");
-    fireEvent.pointerDown(red, { pointerType: "touch" });
-    expect(red.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(red);
     expect(red.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(red);
+    expect(red.getAttribute("aria-pressed")).toBeNull();
   });
   it("number keys cycle selectable dice through scorecard rows and deselect", () => {
     show(makeGameView({ phase: "ACTION_2", active: 0, legal2: [

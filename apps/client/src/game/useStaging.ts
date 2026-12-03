@@ -54,6 +54,10 @@ export function useStaging(view: ViewMessage, send: (m: ClientMessage) => boolea
     const cur = latest.current.staged;
     if (!cur.s1 && !cur.s2) return;
     const c = candidates(view, cur.s1, null);
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.stagingEffect =
+        cur.s1 ? `${cur.s1.color}:${cur.s1.number}` : cur.s2 ? `${cur.s2.color}:${cur.s2.number}` : "none";
+    }
     const ok1 =
       !cur.s1 || (currentStep(view) === 1 && c.white.has(boxKey(cur.s1.color, cur.s1.number)));
     const ok2 = !cur.s2 || submitMessage(view, cur.s1, cur.s2) !== null;
@@ -93,10 +97,10 @@ export function useStaging(view: ViewMessage, send: (m: ClientMessage) => boolea
     if (already || !currentStep(v)) return;
     const box: Mark = { color, number };
     const key = boxKey(color, number);
-    setHover(null);
     if (sameMark(s.s1, box)) return setStaged(NONE);
     if (sameMark(s.s2, box)) return setStaged({ s1: s.s1, s2: null });
     const c = candidates(v, s.s1, s.s2);
+    setHover(null);
     if (c.white.has(key)) setStaged({ s1: box, s2: s.s2 });
     else if (c.colour.has(key)) setStaged({ s1: s.s1, s2: box });
     else return;
