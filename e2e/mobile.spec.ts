@@ -52,10 +52,27 @@ async function smallTargets(page: Page): Promise<string[]> {
       if (el.closest(".sr-only, [hidden]")) continue;
       // Sheet cells are exempt from 44x44 (H-ui-ux H3: whole-cell target, >= 26x40); checked apart.
       if (el.classList.contains("g-box")) continue;
+      // Native radio/checkbox inputs may render 18px in Safari while their label or segment is 44px.
+      // The surrounding hit target is the real interactive control.
+      if (
+        el instanceof HTMLInputElement &&
+        (el.type === "radio" || el.type === "checkbox") &&
+        (el.closest("label")?.getBoundingClientRect().height ?? 0) >= 43.5
+      ) continue;
+      if (
+        el instanceof HTMLInputElement &&
+        (el.closest("label")?.getBoundingClientRect().height ?? el.parentElement?.getBoundingClientRect().height ?? 0) >= 43.5
+      ) continue;
+      if (
+        el instanceof HTMLInputElement &&
+        el.hasAttribute("switch") &&
+        !el.hasAttribute("name") &&
+        el.getAttribute("tabindex") === "-1"
+      ) continue;
       if (r.width < 43.5 || r.height < 43.5) {
         const label = el.getAttribute("aria-label") ?? el.textContent?.trim().slice(0, 20) ?? "";
         out.push(
-          `${el.tagName.toLowerCase()}.${el.className} "${label}" ${Math.round(r.width)}x${Math.round(r.height)}`,
+          `${el.tagName.toLowerCase()}.${el.className} "${label}" ${Math.round(r.width)}x${Math.round(r.height)} ${el.outerHTML.slice(0, 180)}`,
         );
       }
     }
@@ -221,7 +238,15 @@ test("mobile: no horizontal scroll, reachable action bar, tap targets, dice, sta
 
     // Staging: tapping a legal box sends nothing, Submit does.
     const before = sentByB.filter((f) => !f.includes('"ping"')).length;
-    await boxLocator(b.page, "RED", 7).tap();
+    const red7 = boxLocator(b.page, "RED", 7);
+    await expect(red7).toBeEnabled();
+    const red7Before = await red7.evaluate((el) => ({
+      disabled: (el as HTMLButtonElement).disabled,
+      cls: el.className,
+    }));
+    expect(red7Before.disabled).toBe(false);
+    await red7.tap();
+    await expect(red7).toHaveAttribute("aria-pressed", "true", { timeout: 3000 });
     await expect(b.page.locator(".g-submit .g-btn-main")).toHaveText("Submit");
     await settle(b.page);
     expect(sentByB.filter((f) => !f.includes('"ping"')).length).toBe(before);

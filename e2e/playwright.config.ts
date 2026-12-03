@@ -89,5 +89,17 @@ export default defineConfig({
       // Game specs run on desktop only; smoke and mobile specs run here.
       testMatch: ["**/smoke.spec.ts", "**/mobile.spec.ts"],
     },
+    {
+      name: "mobile-webkit",
+      use: {
+        ...iphone,
+        browserName: "webkit",
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: 3,
+      },
+      testMatch: ["**/mobile.spec.ts"],
+    },
   ],
 });
