@@ -183,10 +183,11 @@ describe("chat client", () => {
     await waitFor(() => expect(screen.queryByRole("group", { name: "Reactions" })).toBeNull());
   });
 
-  it("a reaction float lives 3.5 s with its caption, then is removed", () => {
+  it("a reaction float lives 3.5 s as an asset without a caption, then is removed", () => {
     vi.useFakeTimers();
     emit(reaction(1));
-    expect(document.querySelector(".rx-float .cat-cap")?.textContent).toBe("mad the internet");
+    expect(document.querySelector(".rx-float .cat-gif")).not.toBeNull();
+    expect(document.querySelector(".rx-float .cat-cap")).toBeNull();
     act(() => {
       vi.advanceTimersByTime(3400);
     });

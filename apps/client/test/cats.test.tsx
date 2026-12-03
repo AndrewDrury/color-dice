@@ -27,7 +27,7 @@ describe("cat reactions", () => {
     expect(existsSync(resolve(import.meta.dirname, "../public/reactions/mad-cat.jpg"))).toBe(true);
   });
 
-  it("draws all eight GIF reactions with a distinct public asset and a caption below", () => {
+  it("draws the GIF reactions with distinct public assets and no caption by default", () => {
     const assets = REACTIONS.map((id) =>
       render(<CatReaction id={id} />)
         .container.querySelector("img")
@@ -40,7 +40,7 @@ describe("cat reactions", () => {
     cleanup();
     const { container } = render(<CatReaction id="happy-black-cat-gif-by-sou-eu-na-vida" />);
     expect(container.querySelector(".cat-gif")?.getAttribute("aria-hidden")).toBe("true");
-    expect(container.querySelector(".cat-cap")?.textContent).toBe("happy cat");
+    expect(container.querySelector(".cat-cap")).toBeNull();
   });
 
   it("every id has a caption in EN, FR and ES; unknown ids fall back to the id", () => {

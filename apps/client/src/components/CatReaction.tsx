@@ -60,7 +60,7 @@ export function catCaption(id: string): string {
 export function CatReaction({
   id,
   size = 48,
-  caption = true,
+  caption = false,
 }: {
   id: Reaction;
   size?: number;

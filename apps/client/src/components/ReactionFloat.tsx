@@ -33,7 +33,7 @@ export function ReactionFloat({ entry, mine }: { entry: ReactionEntry; mine: boo
     : { right: "16px", top: "calc(env(safe-area-inset-top) + 60px)" };
   return (
     <span class={`rx-float${reduced ? " is-static" : ""}`} style={style} aria-hidden="true">
-      <CatReaction id={entry.emoji as Reaction} size={FLOAT_SIZE} />
+      <CatReaction id={entry.emoji as Reaction} size={FLOAT_SIZE} caption={false} />
     </span>
   );
 }

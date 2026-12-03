@@ -77,7 +77,7 @@ function Bubble({
           {m.kind === "text" ? (
             <span class="chat-text">{m.text}</span>
           ) : (
-            <CatReaction id={m.emoji} size={112} />
+            <CatReaction id={m.emoji} size={112} caption={false} />
           )}
         </div>
         <time class="chat-time" dateTime={new Date(m.at).toISOString()}>

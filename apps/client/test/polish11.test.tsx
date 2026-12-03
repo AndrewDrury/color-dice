@@ -116,7 +116,7 @@ describe("MoveLog", () => {
     expect(container.querySelector(".lg-pen")?.textContent).toBe("−5");
     expect(container.querySelector(".lg-lock.c-blue svg")).not.toBeNull();
     // Visible parts are aria-hidden; the prose is not in them.
-    for (const el of container.querySelectorAll(".lg-name, .lg-box, .lg-actors")) {
+    for (const el of container.querySelectorAll(".g-log .lg .lg-split")) {
       expect(el.getAttribute("aria-hidden")).toBe("true");
     }
   });
@@ -124,5 +124,11 @@ describe("MoveLog", () => {
     render(<MoveLog view={view(1)} />);
     expect(screen.queryByTestId("log-fade-top")).toBeNull();
     expect(screen.queryByTestId("log-fade-bottom")).toBeNull();
+  });
+  it("keeps the self and opponent player header outside the scrolling region", () => {
+    const { container } = render(<MoveLog view={view(3)} />);
+    expect(container.querySelector(".g-log-player-head")).not.toBeNull();
+    expect(container.querySelector(".g-log-player-head .is-mine")).not.toBeNull();
+    expect(container.querySelector(".g-log-player-head .is-others")).not.toBeNull();
   });
 });
