@@ -2,6 +2,7 @@ import type { PublicGame } from "@cd/protocol";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../src/api";
+import { recordGame } from "../src/history";
 import { getRoute, navigate } from "../src/router";
 import { CreateGame } from "../src/screens/CreateGame";
 import { Home } from "../src/screens/Home";
@@ -231,6 +232,17 @@ describe("Home record", () => {
     unmount();
     localStorage.clear();
     _resetHistoryForTests();
+  });
+});
+
+describe("your record", () => {
+  afterEach(() => localStorage.clear());
+
+  it("opens the stats panel, even before you have a profile", async () => {
+    recordGame({ code: CODE, game: 1, result: "W", at: 1 });
+    render(<Home route={{ screen: "home", code: null }} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Your record: 1 W/ }));
+    expect(await screen.findByRole("heading", { name: "Record" })).toBeTruthy();
   });
 });
 

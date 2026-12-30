@@ -165,7 +165,12 @@ describe("device history storage", () => {
     expect(sanitizeHistory({ not: "array" })).toEqual([]);
     expect(
       sanitizeHistory(
-        Array.from({ length: HISTORY_CAP + 300 }, (_, i) => ({ code: CODE, game: i + 1, won: true, at: i })),
+        Array.from({ length: HISTORY_CAP + 300 }, (_, i) => ({
+          code: CODE,
+          game: i + 1,
+          won: true,
+          at: i,
+        })),
       ),
     ).toHaveLength(HISTORY_CAP);
   });

@@ -96,8 +96,8 @@ function YourGames() {
   );
 }
 
-/** "Your record: 12 W – 2 T – 7 L" from this device's history; hidden while empty. */
-function YourRecord() {
+/** "Your record: 12 W – 2 T – 7 L" from this device's history; hidden while empty. Opens the full stats. */
+function YourRecord({ onOpen }: { onOpen: () => void }) {
   useT();
   const [totals, setTotals] = useState({ wins: 0, ties: 0, losses: 0 });
   useEffect(() => {
@@ -117,9 +117,24 @@ function YourRecord() {
   const { wins, ties, losses } = totals;
   if (wins + ties + losses === 0) return null;
   return (
-    <p class="muted" data-testid="your-record" style={{ margin: 0 }}>
+    <button
+      type="button"
+      class="muted"
+      data-testid="your-record"
+      style={{
+        alignSelf: "flex-start",
+        minHeight: "var(--tap)",
+        padding: 0,
+        border: 0,
+        background: "none",
+        font: "inherit",
+        textDecoration: "underline",
+        cursor: "pointer",
+      }}
+      onClick={onOpen}
+    >
       {t("home.record", { wins, ties, losses })}
-    </p>
+    </button>
   );
 }
 
@@ -238,7 +253,7 @@ export function Home({ route }: HomeProps) {
       />
       <div class="cols-2 stack">
         <div class="stack">
-          <YourRecord />
+          <YourRecord onOpen={() => setPanel("profile")} />
           <YourGames />
           <InviteCode />
         </div>
