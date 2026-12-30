@@ -122,9 +122,13 @@
   margin-inline: auto;
 }
 .rematch-popup-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--s2);
+}
+.rematch-popup-actions .btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
 }
 /* Accept / Decline stay in reach while the name and avatar fields are open. */
 .rematch-popup-foot {

@@ -19,9 +19,13 @@ export function SwitchGame({
   const [busy, setBusy] = useState(false);
   const games = otherGames().filter((g) => g.id !== offer?.to?.game);
   if (games.length === 0 && !offer?.to) return null;
+  /** Withdraws the offer that is up only once the new one is ready to go out. */
+  const replace = (msg: ClientMessage) => {
+    if (offer) send({ type: "rematchDecline" });
+    return send(msg);
+  };
   const propose = async (make: () => boolean | Promise<boolean>) => {
     setBusy(true);
-    if (offer) send({ type: "rematchDecline" });
     const ok = await Promise.resolve()
       .then(make)
       .catch(() => false);
@@ -31,7 +35,7 @@ export function SwitchGame({
   return (
     <div class="switch-game">
       {offer?.to ? (
-        <Button busy={busy} onClick={() => propose(() => send({ type: "rematchRequest" }))}>
+        <Button busy={busy} onClick={() => propose(() => replace({ type: "rematchRequest" }))}>
           {t("switch.stay")}
         </Button>
       ) : null}
@@ -40,7 +44,7 @@ export function SwitchGame({
           key={g.id}
           busy={busy}
           disabled={!fits(g, view)}
-          onClick={() => propose(() => proposeSwitch(g, view, send))}
+          onClick={() => propose(() => proposeSwitch(g, view, replace))}
         >
           {fits(g, view)
             ? t("switch.to", { game: g.name })
