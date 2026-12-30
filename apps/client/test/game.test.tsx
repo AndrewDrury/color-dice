@@ -442,6 +442,7 @@ describe("Game screen", () => {
   });
 
   it("GAME_OVER with a tie", async () => {
+    setPrefs({ motion: "reduced" }); // the reveal ends at once
     show(
       makeGameView({
         phase: "GAME_OVER",
@@ -464,7 +465,7 @@ describe("Game screen", () => {
     expect(screen.getByText("Two rows locked")).toBeTruthy();
     expect(document.querySelectorAll("tr[data-winner]")).toHaveLength(2);
     expect(document.querySelectorAll(".g-final-card .g-sheet")).toHaveLength(0);
-    fireEvent.click(screen.getAllByRole("button", { name: "Show full score cards" })[0] as Element);
+    fireEvent.click(await screen.findByTestId("rv-show-cards"));
     // Every player's full read-only card opens over the winner modal.
     expect(document.querySelectorAll(".g-final-card .g-sheet")).toHaveLength(3);
     expect(screen.getAllByText("Rematch").length).toBeGreaterThan(0);

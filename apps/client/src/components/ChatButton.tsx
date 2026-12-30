@@ -19,6 +19,9 @@ type PanelProps = { send: Send; closing?: boolean };
 let panelChunk: Promise<ComponentType<PanelProps>> | undefined;
 function loadPanel(): Promise<ComponentType<PanelProps>> {
   panelChunk ??= import("./ChatPanel").then((m) => m.ChatPanel);
+  panelChunk.catch(() => {
+    panelChunk = undefined; // e.g. offline: try again next time
+  });
   return panelChunk;
 }
 

@@ -151,14 +151,9 @@ test.describe("T-FIX-12 reveal dialog", () => {
       await page.keyboard.press("c");
       await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toHaveCount(0);
       await expect(page.getByRole("dialog")).toHaveCount(2); // results card + reveal only
-      await page
-        .getByTestId("rv-show-cards")
-        .waitFor({ timeout: 30_000 })
-        .catch(async () => {
-          await page.getByTestId("rv-skip").click();
-        });
-      await page.getByTestId("rv-show-cards").click();
+      await page.getByTestId("rv-show-cards").click({ timeout: 30_000 });
       await expect(reveal).toHaveCount(0);
+      await page.locator(".g-final-cards-dismiss").click({ position: { x: 5, y: 5 } });
       await expect
         .poll(() => page.evaluate(() => !!document.activeElement?.closest(".g-over-actions")))
         .toBe(true);
@@ -178,10 +173,6 @@ test.describe("T-FIX-12 results at 360", () => {
     try {
       await toGameOver(a, b);
       const page = a.page;
-      await page
-        .getByTestId("rv-skip")
-        .click({ timeout: 1500 })
-        .catch(() => {});
       await page.getByTestId("rv-show-cards").click({ timeout: 30_000 });
       for (const w of [360, 320]) {
         for (const lang of LANGS) {
@@ -191,10 +182,6 @@ test.describe("T-FIX-12 results at 360", () => {
           });
           await page.setViewportSize({ width: w, height: 740 });
           await page.reload();
-          await page
-            .getByTestId("rv-skip")
-            .click({ timeout: 1500 })
-            .catch(() => {});
           await page
             .getByTestId("rv-show-cards")
             .click({ timeout: 1500 })

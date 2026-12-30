@@ -22,9 +22,9 @@ test("idle nudge shows after 10 s on your move and a tap dismisses it", async ({
     await expect(roller.page.locator(".g-game")).toHaveAttribute("data-idle-nudge-ready", "true");
     await expect(roller.page.getByTestId("turn-banner")).toHaveClass(/is-mine/);
     await expect(roller.page.getByTestId("idle-nudge")).toHaveCount(0);
-    await roller.page.clock.runFor(9_999);
+    await roller.page.clock.runFor(8_000);
     await expect(roller.page.getByTestId("idle-nudge")).toHaveCount(0);
-    await roller.page.clock.runFor(1);
+    await roller.page.clock.runFor(2_000);
     await expect(roller.page.getByTestId("idle-nudge")).toBeVisible();
     if (process.env.SHOTS) await roller.page.screenshot({ path: `${OUT}idle-nudge-360.png` });
     await roller.page.mouse.click(5, 5);

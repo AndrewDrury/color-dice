@@ -11,12 +11,11 @@ import {
 } from "./fixtures";
 import { closeAll, expectGameOver, newPlayer, roll, uid, waitForRoller } from "./helpers";
 
-/** The score reveal covers the results until it is closed: Skip (if still running), then "Show full score cards". */
+/** The score reveal covers the results until it finishes and "Show full score cards" closes it. */
 async function skipCelebration(page: Page): Promise<void> {
-  const skip = page.getByTestId("rv-skip");
-  if (await skip.isVisible()) await skip.click();
-  await page.getByRole("button", { name: "Show full score cards" }).click();
+  await page.getByTestId("rv-show-cards").click({ timeout: 30_000 });
   await expect(page.getByTestId("celebration")).toHaveCount(0);
+  await page.locator(".g-final-cards-dismiss").click({ position: { x: 5, y: 5 } });
 }
 
 async function expectRecord(page: Page, name: string, tally: string): Promise<void> {

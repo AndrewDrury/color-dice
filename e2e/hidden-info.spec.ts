@@ -175,6 +175,7 @@ test("hidden info: opponent cards are not rendered or sent before game over, all
 
     // Game over: every card is visible.
     for (const p of [a, b]) {
+      await p.page.getByTestId("rv-show-cards").click({ timeout: 30_000 });
       const cards = p.page.locator(".g-final-card");
       await expect(cards).toHaveCount(2);
       for (const card of await cards.all()) {

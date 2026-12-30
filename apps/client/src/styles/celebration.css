@@ -621,3 +621,8 @@
 .rv-title svg {
   flex: none;
 }
+/* Dialogs focused by script, not controls. */
+.rv:focus,
+.g-final-cards-modal:focus {
+  outline: none;
+}

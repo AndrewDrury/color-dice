@@ -51,9 +51,7 @@ for (const size of SIZES) {
         const cel = (p: Page) => p.getByTestId("celebration");
         await expect(cel(a.page)).toHaveCount(1);
         const t0 = Date.now();
-        // Alma: Skip (when motion plays) then the cards button. Boris: do nothing, the reveal completes by itself.
-        const skip = a.page.getByTestId("rv-skip");
-        if (await skip.isVisible()) await skip.click();
+        // Alma: the cards button when the reveal ends. Boris: do nothing, the reveal completes by itself.
         await a.page.getByRole("button", { name: "Show full score cards" }).click();
         await expect(cel(a.page)).toHaveCount(0, { timeout: 2000 });
         await expect(b.page.getByRole("button", { name: "Show full score cards" })).toBeVisible({

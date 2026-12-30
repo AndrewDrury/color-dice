@@ -91,6 +91,17 @@ describe("auto update", () => {
     expect(b.reload).not.toHaveBeenCalled();
   });
 
+  it("a failed chunk reloads onto the live build, but never while the site is unreachable", async () => {
+    const off = make({ fetchFn: live(null) });
+    await off.u.recover();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(off.reload).not.toHaveBeenCalled();
+    const on = make({ fetchFn: live("new1") });
+    await on.u.recover();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(on.reload).toHaveBeenCalledTimes(1);
+  });
+
   it("stops after 3 tries when the CDN keeps serving the old build", async () => {
     const reload = vi.fn();
     for (let i = 0; i < 5; i++) {

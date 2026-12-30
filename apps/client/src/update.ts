@@ -175,10 +175,11 @@ export function createUpdater(overrides: Partial<UpdateEnv> = {}) {
     }
   }
 
-  /** A lazy chunk failed to load (stale index.html): reload onto the live build, same guard. */
+  /** A lazy chunk failed to load (stale index.html): reload onto the live build, same guard.
+   *  With the site unreachable the network is the cause, and a reload would lose the page. */
   async function recover(): Promise<void> {
     if (pending) return;
-    pending = (await fetchBuild()) ?? "recover"; // constant so the reload-loop guard applies
+    pending = await fetchBuild();
     tryApply();
   }
 

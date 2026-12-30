@@ -39,7 +39,9 @@ async function playTwo(browser: Parameters<typeof newPlayer>[0]) {
   return { a, b };
 }
 
-test("reveal: skip, full cards, Rematch reachable at every stage @smoke", async ({ browser }) => {
+test("reveal: plays through, full cards, Rematch reachable at every stage @smoke", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const { a, b } = await playTwo(browser);
   try {
@@ -55,7 +57,7 @@ test("reveal: skip, full cards, Rematch reachable at every stage @smoke", async 
     });
     expect(hit).toBe(true);
     await expect(a.page.getByTestId("rv-card").first()).toBeVisible();
-    await a.page.getByTestId("rv-skip").click();
+    await expect(a.page.getByTestId("rv-show-cards")).toBeVisible({ timeout: 30_000 });
     await expect(a.page.getByTestId("rv-title")).toContainText("Boris");
     await expect(a.page.getByTestId("rv-card")).toHaveCount(2);
     await a.page.getByRole("button", { name: "Show full score cards" }).click();

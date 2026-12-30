@@ -133,14 +133,23 @@ export interface ResultsRevealProps {
   view: ViewMessage;
   /** Closes the overlay onto the full score cards. */
   onDone: () => void;
-  /** Rematch / Back home buttons, always visible in the footer. */
+  /** Rematch / Back home buttons (the cards button is the overlay's own), always visible in the footer. */
   actions: ComponentChildren;
+  /** False while another dialog (the rematch request) is on top. */
+  trap?: boolean;
   /** Tests: fixes the celebration. */
   kind?: CelebrationKind;
   rand?: () => number;
 }
 
-export function ResultsReveal({ view, onDone, actions, kind, rand }: ResultsRevealProps) {
+export function ResultsReveal({
+  view,
+  onDone,
+  actions,
+  trap = true,
+  kind,
+  rand,
+}: ResultsRevealProps) {
   useT();
   const reduced = useReducedMotion();
   const { winnerSeats, tie, allTied } = tieInfo(view);
@@ -190,7 +199,7 @@ export function ResultsReveal({ view, onDone, actions, kind, rand }: ResultsReve
   useModalTrap(
     rootRef,
     () => document.querySelector<HTMLElement>(".g-over-actions .btn, .g-over-actions button"),
-    false,
+    trap,
   );
   useEffect(() => {
     const off = onPrefs(() => {
@@ -206,9 +215,9 @@ export function ResultsReveal({ view, onDone, actions, kind, rand }: ResultsReve
       stopSounds();
     };
   }, [done]);
-  // Keep keyboard focus on the primary control: Skip while running, then the cards button.
+  // Keyboard focus: the dialog itself while running, then the cards button.
   useEffect(() => {
-    btnRef.current?.focus();
+    (btnRef.current ?? rootRef.current)?.focus();
   }, [done]);
 
   const name = (p: (typeof ranked)[number]) =>
@@ -224,9 +233,10 @@ export function ResultsReveal({ view, onDone, actions, kind, rand }: ResultsReve
         : "";
   const title = allIn ? heading : t("celebrate.scores");
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape and the Skip button cover the keyboard
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape and the cards button cover the keyboard
     <div
       ref={rootRef}
+      tabIndex={-1}
       class={`cel rv${reduced ? " is-reduced" : ""}`}
       data-testid="celebration"
       data-phase={r.phase}

@@ -273,15 +273,27 @@ describe("reveal completion, reduced motion, buttons", () => {
     expect(document.querySelector(".g-results-card")).not.toBeNull();
   });
 
+  it("the full score cards take focus and Escape closes them", () => {
+    mount(overView([9, 2, 5], [0]));
+    tick(revealSchedule(3).doneAt);
+    fireEvent.click(screen.getByTestId("rv-show-cards"));
+    expect(document.activeElement?.classList.contains("g-final-cards-modal")).toBe(true);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(document.querySelector(".g-final-cards-modal")).toBeNull();
+  });
+
   it("Rematch and Back home are in the overlay at every stage, never behind it", () => {
     mount(overView([9, 2], [0]));
     const foot = () => document.querySelector(".rv-foot") as HTMLElement;
     expect(foot().textContent).toContain("Rematch");
     expect(foot().textContent).toContain("Back to lobby");
+    expect(foot().textContent).not.toContain("full score cards"); // only once the reveal is done
+    expect(document.activeElement).toBe(overlay());
     tick(FIRST_STEP_MS + 5000);
     expect(foot().textContent).toContain("Rematch");
     tick(10_000);
     expect(foot().textContent).toContain("Rematch");
+    expect(foot().textContent?.match(/full score cards/g)).toHaveLength(1);
     // The results card's own copy is hidden while the overlay is up (no duplicates).
     expect(document.querySelector(".g-over-actions")?.hasAttribute("hidden")).toBe(true);
     fireEvent.click(screen.getByTestId("rv-show-cards"));

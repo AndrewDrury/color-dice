@@ -44,23 +44,12 @@ export function useModalTrap(
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return; // i18n-ok: keyboard key token.
       const items = Array.from(el.querySelectorAll<HTMLElement>(TABBABLE));
-      const head = items[0];
-      const tail = items[items.length - 1];
-      if (!head || !tail) {
-        e.preventDefault();
-        return;
-      }
-      const at = document.activeElement;
-      if (!el.contains(at)) {
-        e.preventDefault();
-        head.focus();
-      } else if (e.shiftKey && at === head) {
-        e.preventDefault();
-        tail.focus();
-      } else if (!e.shiftKey && at === tail) {
-        e.preventDefault();
-        head.focus();
-      }
+      const last = items.length - 1;
+      // -1: focus is outside, or on the dialog itself.
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey ? at > 0 : at >= 0 && at < last) return;
+      e.preventDefault();
+      items[e.shiftKey ? last : 0]?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => {

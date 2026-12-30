@@ -97,7 +97,7 @@ export const game: Record<keyof typeof en, string> = {
   "sheet.penaltyPoints": "Puntos de penalización",
   "sheet.scoreAbbr": "puntos {color}",
   "sheet.rowCard": "Hoja de {name}",
-  "sheet.penaltiesCaption": "penalizaciones",
+  "sheet.penaltiesCaption": "penaliz.",
   "sheet.totalAria": "Puntuación total {n}",
   "sheet.totalPreview": "Puntuación total {n}, {next} con esta marca",
   "row.points": "Fila {color}: {k} ✕, {pts} puntos",

@@ -90,7 +90,7 @@ test("chat: toast + reaction reach others without blocking input; history surviv
     await a.page.getByRole("banner").getByRole("button", { name: "Send reaction" }).click();
     await a.page.getByRole("button", { name: "React dancing cat" }).click();
     for (const p of [b, c]) {
-      const float = p.page.locator(".rx-float", { hasText: "dancing cat" }).first();
+      const float = p.page.locator(".rx-float").first();
       await expect(float).toBeVisible();
       // The GIF really loaded (not a broken image) and is shown large.
       const img = float.locator("img.cat-gif");

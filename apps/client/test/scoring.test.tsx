@@ -81,7 +81,7 @@ describe("score card footer, round 3 (K3.2, K3.4)", () => {
     for (const [lang, word] of [
       ["en", "penalties"],
       ["fr", "pénalités"],
-      ["es", "penalizaciones"],
+      ["es", "penaliz."],
     ] as const) {
       await applyLanguage(lang);
       const { container, unmount } = render(sheet(2));

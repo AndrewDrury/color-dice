@@ -1,7 +1,8 @@
 /** Results card (H7) over the dimmed board: winners, reason, ranked table, Rematch / Back home. */
+
 import type { ClientMessage, RematchOffer, ViewMessage } from "@cd/protocol";
-import type { ComponentType } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import type { ComponentChildren, ComponentType } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { AvatarHover } from "../components/AvatarHover";
 import { Button } from "../components/Button";
 import { CrownIcon, TieIcon } from "../components/icons";
@@ -9,6 +10,7 @@ import { RematchPopup } from "../components/RematchPopup";
 import type { ResultsRevealProps } from "../components/ResultsReveal";
 import { rankNumbers, rankPlayers, ScoreTable } from "../components/ScoreTable";
 import { Sheet } from "../components/Sheet";
+import { useModalTrap } from "../fx/modal";
 import { hasCard, seatInfo, tieInfo } from "../game/model";
 import { endReasonText } from "../game/status";
 import { celebrationKey, claimCelebration } from "../game/useReveal";
@@ -67,6 +69,48 @@ function useDeviceHistory(view: ViewMessage, result: GameResult) {
   }, []);
 }
 
+/** Dialog over the results: takes focus, closes with Escape or a tap outside. */
+function FinalCards({
+  trap,
+  onClose,
+  children,
+}: {
+  trap: boolean;
+  onClose: () => void;
+  children: ComponentChildren;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useModalTrap(ref, () => document.querySelector<HTMLElement>(".g-over-actions button"), trap);
+  useEffect(() => {
+    if (!trap) return;
+    ref.current?.querySelector<HTMLElement>(".g-final-cards-modal")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose(); // i18n-ok: keyboard key token.
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [trap]);
+  return (
+    <div class="g-final-cards-backdrop" ref={ref}>
+      <button
+        type="button"
+        class="g-final-cards-dismiss"
+        aria-label={t("common.close")}
+        onClick={onClose}
+      />
+      <section
+        class="g-final-cards-modal card"
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("over.finalCards")}
+      >
+        {children}
+      </section>
+    </div>
+  );
+}
+
 export function GameOver({
   view,
   rematchBusy,
@@ -110,7 +154,6 @@ export function GameOver({
   );
   const actions = (
     <>
-      <Button onClick={() => setShowFullCards(true)}>{t("celebrate.showCards")}</Button>
       {eligible ? (
         <div class={rematchHighlight ? "rematch-highlight" : undefined}>
           <Button variant="primary" busy={rematchBusy} onClick={onRematch}>
@@ -152,6 +195,7 @@ export function GameOver({
           <ScoreTable view={view} />
         </div>
         <div class="g-over-actions" hidden={celebrating}>
+          <Button onClick={() => setShowFullCards(true)}>{t("celebrate.showCards")}</Button>
           {actions}
         </div>
       </section>
@@ -163,59 +207,47 @@ export function GameOver({
             setShowFullCards(true);
           }}
           actions={actions}
+          trap={!rematch}
         />
       ) : null}
       {showFullCards ? (
-        <div class="g-final-cards-backdrop">
-          <button
-            type="button"
-            class="g-final-cards-dismiss"
-            aria-label={t("common.close")}
-            onClick={() => setShowFullCards(false)}
-          />
-          <section
-            class="g-final-cards-modal card"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("over.finalCards")}
-          >
-            <section class="g-final-cards" aria-label={t("over.finalCards")}>
-              {ranked.filter(hasCard).map((p) => (
-                <article
-                  key={p.seat}
-                  class="g-final-card"
-                  data-seat-id={seatInfo(view, p)?.seatId}
-                  aria-label={t("sheet.rowCard", {
-                    name: seatInfo(view, p)?.name ?? t("player.fallback", { n: p.seat + 1 }),
-                  })}
-                >
-                  <h3 class="g-final-head">
-                    <span class="num">{ranks.get(p.seat)}.</span>{" "}
-                    <AvatarHover
-                      profile={seatInfo(view, p)?.profile}
-                      size={28}
-                      name={seatInfo(view, p)?.name ?? t("player.fallback", { n: p.seat + 1 })}
-                    />{" "}
-                    <span class="g-name">
-                      {seatInfo(view, p)?.name ?? t("player.fallback", { n: p.seat + 1 })}
-                    </span>
-                  </h3>
-                  <Sheet
-                    player={p}
-                    lockedColors={g?.lockedColors ?? []}
-                    legal={NO_LEGAL}
-                    staged={[]}
-                    ghost={[]}
-                    disabled
-                    readOnly
-                    fx={NO_FX}
-                    onPick={noop}
-                  />
-                </article>
-              ))}
-            </section>
+        <FinalCards trap={!rematch} onClose={() => setShowFullCards(false)}>
+          <section class="g-final-cards" aria-label={t("over.finalCards")}>
+            {ranked.filter(hasCard).map((p) => (
+              <article
+                key={p.seat}
+                class="g-final-card"
+                data-seat-id={seatInfo(view, p)?.seatId}
+                aria-label={t("sheet.rowCard", {
+                  name: seatInfo(view, p)?.name ?? t("player.fallback", { n: p.seat + 1 }),
+                })}
+              >
+                <h3 class="g-final-head">
+                  <span class="num">{ranks.get(p.seat)}.</span>{" "}
+                  <AvatarHover
+                    profile={seatInfo(view, p)?.profile}
+                    size={28}
+                    name={seatInfo(view, p)?.name ?? t("player.fallback", { n: p.seat + 1 })}
+                  />{" "}
+                  <span class="g-name">
+                    {seatInfo(view, p)?.name ?? t("player.fallback", { n: p.seat + 1 })}
+                  </span>
+                </h3>
+                <Sheet
+                  player={p}
+                  lockedColors={g?.lockedColors ?? []}
+                  legal={NO_LEGAL}
+                  staged={[]}
+                  ghost={[]}
+                  disabled
+                  readOnly
+                  fx={NO_FX}
+                  onPick={noop}
+                />
+              </article>
+            ))}
           </section>
-        </div>
+        </FinalCards>
       ) : null}
       {rematch ? <RematchPopup view={view} offer={rematch} send={send} /> : null}
     </div>

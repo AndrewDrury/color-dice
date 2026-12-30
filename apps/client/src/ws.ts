@@ -79,11 +79,35 @@ abstract class ReconnectingSocket {
     this.open();
   };
 
+  /** The device lost its network: the browser may not report the dead socket for minutes. */
+  private readonly onOffline = (): void => this.lost();
+
+  /** Give up on the current socket and reconnect. */
+  protected lost(): void {
+    const ws = this.ws;
+    if (this.stopped || !ws) return;
+    this.detach(ws);
+    this.scheduleRetry();
+  }
+
+  private detach(ws: WebSocket): void {
+    this.ws = null;
+    this.handleClosed();
+    ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+    try {
+      ws.close(1000);
+    } catch {
+      // already closing
+    }
+  }
+
   protected start(): void {
     this.stop(null);
     this.stopped = false;
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", this.onVisible);
+      globalThis.addEventListener("online", this.onVisible);
+      globalThis.addEventListener("offline", this.onOffline);
     }
     this.attempt = 0;
     this.hasConnected = false;
@@ -108,20 +132,13 @@ abstract class ReconnectingSocket {
     this.stopped = true;
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", this.onVisible);
+      globalThis.removeEventListener("online", this.onVisible);
+      globalThis.removeEventListener("offline", this.onOffline);
     }
     if (this.retryTimer !== null) clearTimeout(this.retryTimer);
     this.retryTimer = null;
-    const ws = this.ws;
-    this.ws = null;
-    this.handleClosed();
-    if (ws) {
-      ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
-      try {
-        ws.close(1000);
-      } catch {
-        // already closing
-      }
-    }
+    if (this.ws) this.detach(this.ws);
+    else this.handleClosed();
     if (reason !== null && (wasRunning || this.statusValue !== "ended")) {
       this.setStatus("ended", reason);
     }
@@ -175,6 +192,8 @@ export class GameSocket extends ReconnectingSocket {
   private code = "";
   private token = "";
   private pingTimer: ReturnType<typeof setInterval> | null = null;
+  /** A ping is out and nothing has arrived since. */
+  private unanswered = false;
   private readonly messageListeners = new Set<(msg: ServerMessage) => void>();
 
   connect(code: string, token: string): void {
@@ -208,12 +227,17 @@ export class GameSocket extends ReconnectingSocket {
   protected handleOpen(ws: WebSocket): void {
     ws.send(JSON.stringify({ type: "auth", token: this.token }));
     this.clearPing();
+    this.unanswered = false;
     this.pingTimer = setInterval(() => {
+      // A whole heartbeat without a single frame: the connection is dead.
+      if (this.unanswered) return this.lost();
+      this.unanswered = true;
       this.send({ type: "ping" });
     }, HEARTBEAT_MS);
   }
 
   protected handleFrame(data: unknown): boolean {
+    this.unanswered = false;
     const msg = parseChatFrame(data) ?? parseServerMessage(data);
     if (!msg) return false;
     for (const cb of this.messageListeners) cb(msg);
