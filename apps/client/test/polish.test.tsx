@@ -83,6 +83,8 @@ describe("keyboard", () => {
     return {
       canRoll: false,
       canPass: false,
+      canPenaltyPass: false,
+      penaltyPass: vi.fn(),
       canUndo: false,
       undo: vi.fn(),
       roll: vi.fn(),
@@ -100,14 +102,14 @@ describe("keyboard", () => {
   };
   let actionsRef: KeyActions;
 
-  it("Space rolls only when canRoll", () => {
+  it("Space rolls only when canRoll, and R is not a shortcut", () => {
     actionsRef = actions();
     press(" ");
     expect(actionsRef.roll).not.toHaveBeenCalled();
     actionsRef = actions({ canRoll: true });
     press(" ");
     press("r");
-    expect(actionsRef.roll).toHaveBeenCalledTimes(2);
+    expect(actionsRef.roll).toHaveBeenCalledTimes(1);
   });
 
   it("arrows move focus between legal (enabled) boxes only", () => {
@@ -140,16 +142,21 @@ describe("keyboard", () => {
     expect(actionsRef.mute).not.toHaveBeenCalled();
   });
 
-  it("Esc cancels staging; P, M and ? call their actions", () => {
+  it("Esc cancels staging; Space passes, X takes the penalty, M and ? call their actions", () => {
     actionsRef = actions({ canPass: true });
     press("Escape");
-    press("p");
+    press("x");
+    expect(actionsRef.penaltyPass).not.toHaveBeenCalled();
+    press(" ");
     press("m");
     press("?");
     expect(actionsRef.cancel).toHaveBeenCalledTimes(1);
     expect(actionsRef.pass).toHaveBeenCalledTimes(1);
     expect(actionsRef.mute).toHaveBeenCalledTimes(1);
     expect(actionsRef.help).toHaveBeenCalledTimes(1);
+    actionsRef = actions({ canPenaltyPass: true });
+    press("x");
+    expect(actionsRef.penaltyPass).toHaveBeenCalledTimes(1);
   });
 });
 

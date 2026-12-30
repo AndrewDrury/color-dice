@@ -4,7 +4,7 @@
  * Live rolls land one die at a time, left to right (D-L9); a tap on the tray skips to the end.
  */
 import type { Color } from "@cd/engine";
-import type { JSX } from "preact";
+import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { type Face, hashSeed } from "../fx/dice-math";
 import { feedback } from "../fx/feedback";
@@ -62,7 +62,7 @@ export function RollButton(p: {
   controls: { current: RollControls | null };
   class?: string;
   disabled?: boolean;
-  children?: JSX.Element | string;
+  children?: ComponentChildren;
 }) {
   const c = p.controls;
   return (

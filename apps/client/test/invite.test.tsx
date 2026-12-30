@@ -206,11 +206,11 @@ describe("GameMenu leave", () => {
     expect(getState().toast?.text).toBe("You left the game.");
   });
 
-  it("Back to home keeps the seat", async () => {
+  it("Back to lobby keeps the seat", async () => {
     saveSession(CODE, { token: TOKEN, seatId: SEAT, name: "Ana", roomName: "R" });
     navigate("game", CODE);
     render(<GameMenu code={CODE} onClose={() => {}} />);
-    await click("Back to home");
+    await click("Back to lobby");
     expect(api.leaveGame).not.toHaveBeenCalled();
     expect(getSession(CODE)).not.toBeNull();
     expect(getRoute().screen).toBe("home");

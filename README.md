@@ -9,7 +9,7 @@ Play: https://andrewdrury.github.io/color-dice/
 - 3D dice with sound and haptics (mute from the keyboard or Settings).
 - Public room list, plus private rooms behind a password.
 - Works on iPhone: open the page in Safari and use Add to Home Screen.
-- Desktop keyboard shortcuts: Space or R rolls, P passes, M mutes, / or C opens chat, ? shows help, arrow keys move between boxes.
+- Desktop keyboard shortcuts: Space rolls, submits or passes, X passes and takes −5, Z undoes, M mutes, / or C opens chat, E opens reactions, S opens settings, ? shows help, arrow keys move between boxes.
 - English, French and Spanish. The language follows your browser and can be changed in Settings.
 - Rejoin after a refresh or a lost connection; a win/tie/loss record per room and a history on your device.
 

@@ -48,10 +48,9 @@ describe("score card footer", () => {
     expect(container.querySelector("[data-penalty-points]")?.textContent).toBe("10");
     expect(container.querySelector("[data-total]")?.getAttribute("data-total")).toBe("5");
   });
-  it("shows the penalty chip as 0 with no penalties, and −5 in empty boxes", () => {
+  it("shows 0 penalty points with no penalties, and −5 in empty boxes", () => {
     const { container } = render(sheet(0));
     expect(container.querySelector("[data-penalty-points]")?.textContent).toBe("0");
-    expect(container.querySelector(".g-pen-label")?.textContent).toBe("Penalty −5 each");
     expect(Array.from(container.querySelectorAll(".g-pbox")).map((e) => e.textContent)).toEqual([
       "−5",
       "−5",

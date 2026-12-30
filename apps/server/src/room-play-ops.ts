@@ -604,7 +604,12 @@ export class RoomPlay {
         if (!fallback) return;
         const recovery = dispatch(next, fallback, dice.dice);
         if (!recovery.ok) {
-          await this.persistCpuError(meta, seats, next, `CPU dispatch failed: ${result.error.code}`);
+          await this.persistCpuError(
+            meta,
+            seats,
+            next,
+            `CPU dispatch failed: ${result.error.code}`,
+          );
           return;
         }
         result = recovery;

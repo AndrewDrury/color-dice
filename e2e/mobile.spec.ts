@@ -58,17 +58,22 @@ async function smallTargets(page: Page): Promise<string[]> {
         el instanceof HTMLInputElement &&
         (el.type === "radio" || el.type === "checkbox") &&
         (el.closest("label")?.getBoundingClientRect().height ?? 0) >= 43.5
-      ) continue;
+      )
+        continue;
       if (
         el instanceof HTMLInputElement &&
-        (el.closest("label")?.getBoundingClientRect().height ?? el.parentElement?.getBoundingClientRect().height ?? 0) >= 43.5
-      ) continue;
+        (el.closest("label")?.getBoundingClientRect().height ??
+          el.parentElement?.getBoundingClientRect().height ??
+          0) >= 43.5
+      )
+        continue;
       if (
         el instanceof HTMLInputElement &&
         el.hasAttribute("switch") &&
         !el.hasAttribute("name") &&
         el.getAttribute("tabindex") === "-1"
-      ) continue;
+      )
+        continue;
       if (r.width < 43.5 || r.height < 43.5) {
         const label = el.getAttribute("aria-label") ?? el.textContent?.trim().slice(0, 20) ?? "";
         out.push(

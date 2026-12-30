@@ -170,14 +170,11 @@ describe("device history storage", () => {
     ).toHaveLength(HISTORY_CAP);
   });
 
-  it("Settings shows the record with a reset", () => {
+  it("Settings shows the record", () => {
     recordGame({ code: CODE, game: 1, result: "W", at: 1 });
     recordGame({ code: CODE, game: 2, result: "L", at: 2 });
     render(<Settings onClose={vi.fn()} onPanel={vi.fn()} />);
     expect(screen.getByText(/Your record: 1 W – 0 T – 1 L/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Reset record" }));
-    expect(getHistory()).toEqual([]);
-    expect(screen.getByText(/Your record: 0 W – 0 T – 0 L/)).toBeTruthy();
   });
 
   it("profile panel renders record, theme, history, and opens settings", () => {
@@ -302,7 +299,7 @@ describe("transfer code", () => {
     expect(getHistory()).toEqual(base);
   });
 
-  it("Settings imports, shows a text message, and reset clears", () => {
+  it("Settings imports and shows a text message", () => {
     seed(2);
     const code = exportTransferCode();
     localStorage.clear();
@@ -316,8 +313,6 @@ describe("transfer code", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Import" }));
     expect(screen.getByRole("status").textContent).toBe("That is not a valid transfer code.");
-    fireEvent.click(screen.getByRole("button", { name: "Reset record" }));
-    expect(getHistory()).toEqual([]);
   });
 });
 

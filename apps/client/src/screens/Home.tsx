@@ -14,11 +14,7 @@ import { GameList } from "../components/GameList";
 import { SelfBadge } from "../components/SelfBadge";
 import { GearButton, type Panel, Panels } from "../components/Settings";
 import { type MessageKey, t, useT } from "../i18n";
-import {
-  getRemembered,
-  removeRoomPassword,
-  rememberMaxPlayers,
-} from "../remembered";
+import { getRemembered, rememberMaxPlayers, removeRoomPassword } from "../remembered";
 import { navigate, type Route } from "../router";
 import { forgetSession, getSession, listSessions, type Session } from "../session";
 import { LobbySocket, type SocketStatus } from "../ws";

@@ -64,7 +64,9 @@ export function ActionBar(p: ActionBarProps) {
         onClick={p.onSubmit}
       >
         <span class="g-btn-main">{submitLabel(view, staged)}</span>
-        <em class="g-btn-key">{t(dangerPass ? "keys.cap.passPenalty" : "keys.cap.pass")}</em>
+        <em class="g-btn-key" aria-hidden="true">
+          {t(dangerPass ? "keys.cap.passPenalty" : "keys.cap.pass")}
+        </em>
       </button>
     );
   } else {
@@ -88,7 +90,9 @@ export function ActionBar(p: ActionBarProps) {
           {canUndo ? (
             <button type="button" class="btn g-undo" onClick={p.onUndo} disabled={disableUndo}>
               <span class="g-btn-main">{t("action.undo")}</span>
-              <em class="g-btn-key">{t("keys.cap.undo")}</em>
+              <em class="g-btn-key" aria-hidden="true">
+                {t("keys.cap.undo")}
+              </em>
             </button>
           ) : null}
           {primary}

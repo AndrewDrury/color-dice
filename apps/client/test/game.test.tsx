@@ -173,18 +173,19 @@ describe("Game screen", () => {
     expect(sent).toEqual([{ type: "action2", turn: 9, kind: "MARK", whiteDie: 1, color: "GREEN" }]);
   });
 
-  it("Pass (−5) sends at once (one click, one command) and shows the penalty wording", () => {
+  it("Pass (−5) asks first, then sends one command", () => {
     const v = makeGameView({ phase: "ACTION_2" });
     show(v);
     mount();
     expect(passTakesPenalty(v)).toBe(true);
     expect(submitLabel(v, false)).toBe("Pass (−5)");
-    const btn = screen.getByText("Pass (−5)") as HTMLButtonElement;
+    const btn = screen.getByRole("button", { name: "Pass (−5)" }) as HTMLButtonElement;
     expect(btn.classList.contains("is-danger")).toBe(true);
     fireEvent.click(btn);
-    fireEvent.click(btn);
+    expect(sent).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: /^Take penalty/ }));
     expect(sent).toEqual([{ type: "action2", turn: 9, kind: "PASS" }]);
-    expect(screen.queryByText("Pass and take −5?")).toBeNull();
+    expect(screen.queryByText("Take a −5 penalty?")).toBeNull();
     expect((screen.getByText("Sent…") as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -437,7 +438,7 @@ describe("Game screen", () => {
     expect(chip?.querySelector("[data-total]")).toBeNull(); // opponent totals stay hidden
     expect(chip?.textContent).not.toContain("-7");
     expect(chip?.getAttribute("aria-label") ?? "").not.toContain("-7");
-    expect(chip?.querySelector(".g-chip-pen")?.getAttribute("data-penalties")).toBe("2");
+    expect(chip?.querySelector(".g-chip-penboxes")?.getAttribute("data-penalties")).toBe("2");
   });
 
   it("GAME_OVER with a tie", async () => {
@@ -467,7 +468,7 @@ describe("Game screen", () => {
     // Every player's full read-only card opens over the winner modal.
     expect(document.querySelectorAll(".g-final-card .g-sheet")).toHaveLength(3);
     expect(screen.getAllByText("Rematch").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Back to home").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Back to lobby").length).toBeGreaterThan(0);
   });
 
   it("shows the rematch requester avatar and lets an opponent accept", async () => {

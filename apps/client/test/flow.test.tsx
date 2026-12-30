@@ -111,8 +111,8 @@ describe("lock popup (K4.2)", () => {
   it("queues popups one after another in an aria-live region without blocking clicks", () => {
     vi.useFakeTimers();
     let queue = [
-      { id: 1, color: "RED" as const, text: "Cleo locked the Red row!" },
-      { id: 2, color: "BLUE" as const, text: "Cleo locked the Blue row!" },
+      { id: 1, kind: "lock" as const, color: "RED" as const, text: "Cleo locked the Red row!" },
+      { id: 2, kind: "lock" as const, color: "BLUE" as const, text: "Cleo locked the Blue row!" },
     ];
     const shift = () => {
       queue = queue.slice(1);
@@ -160,12 +160,12 @@ describe("opponent penalties in words (K4.7)", () => {
   it("0 / 1 / 2 / 4 strikes in EN, FR, ES", async () => {
     const cases: [string, number, string][] = [
       ["en", 0, ""],
-      ["en", 1, "1 penalty (−5)"],
-      ["en", 2, "2 penalties (−10)"],
-      ["fr", 1, "1 pénalité (−5)"],
-      ["fr", 4, "4 pénalités (−20)"],
-      ["es", 2, "2 penalizaciones (−10)"],
-      ["es", 1, "1 penalización (−5)"],
+      ["en", 1, "1 penalty"],
+      ["en", 2, "2 penalties"],
+      ["fr", 1, "1 pénalité"],
+      ["fr", 4, "4 pénalités"],
+      ["es", 2, "2 penalizaciones"],
+      ["es", 1, "1 penalización"],
     ];
     for (const [lang, strikes, text] of cases) {
       await applyLanguage(lang as "en");
@@ -180,7 +180,7 @@ describe("opponent penalties in words (K4.7)", () => {
       const { container, unmount } = render(
         <OpponentChip view={v} player={v.game?.players[1] as ViewPlayer} flash={false} />,
       );
-      expect((container.querySelector(".g-chip-pen")?.textContent ?? "").trim()).toBe(text);
+      expect(container.querySelectorAll(".g-chip-pbox.is-on")).toHaveLength(strikes);
       const aria = container.querySelector(".g-chip")?.getAttribute("aria-label") ?? "";
       if (strikes > 0) expect(aria).toContain(text);
       unmount();

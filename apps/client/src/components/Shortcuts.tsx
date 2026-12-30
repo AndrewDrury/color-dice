@@ -26,8 +26,18 @@ export function Shortcuts({ onClose }: { onClose: () => void }) {
         {SHORTCUTS.map(([keys, what]) => (
           <div key={keys} class="kb-item">
             <dt>
-              {["keys.cap.passPenalty", "keys.cap.undo", "keys.cap.chat", "keys.cap.emoji", "keys.cap.settings", "keys.cap.mute"].includes(keys) ? (
-                <><span>{t("keys.type")} </span><kbd>{t(keys)}</kbd></>
+              {[
+                "keys.cap.passPenalty",
+                "keys.cap.undo",
+                "keys.cap.chat",
+                "keys.cap.emoji",
+                "keys.cap.settings",
+                "keys.cap.mute",
+              ].includes(keys) ? (
+                <>
+                  <span>{t("keys.type")} </span>
+                  <kbd>{t(keys)}</kbd>
+                </>
               ) : (
                 <kbd>{t(keys)}</kbd>
               )}

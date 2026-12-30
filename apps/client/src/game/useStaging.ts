@@ -166,13 +166,8 @@ export function useStaging(view: ViewMessage, send: (m: ClientMessage) => boolea
       else if (e.key === "Enter" && (s.s1 || s.s2)) {
         const el = document.activeElement;
         if (!el || el === document.body) submit();
-      }
-      else if (/^[0-9]$/.test(e.key) || e.key === "-" || e.key === "=") {
-        const number =
-          e.key === "0" ? 10 :
-          e.key === "-" ? 11 :
-          e.key === "=" ? 12 :
-          Number(e.key);
+      } else if (/^[0-9]$/.test(e.key) || e.key === "-" || e.key === "=") {
+        const number = e.key === "0" ? 10 : e.key === "-" ? 11 : e.key === "=" ? 12 : Number(e.key);
         if (number < 2 || number > 12) return;
         const v = latest.current.view;
         if (!currentStep(v)) return;
@@ -198,8 +193,7 @@ export function useStaging(view: ViewMessage, send: (m: ClientMessage) => boolea
         }
 
         const selected =
-          (s.s1?.number === number ? s.s1 : null) ??
-          (s.s2?.number === number ? s.s2 : null);
+          (s.s1?.number === number ? s.s1 : null) ?? (s.s2?.number === number ? s.s2 : null);
         if (!selected) {
           const first = options[0];
           if (!first) return;
@@ -208,7 +202,7 @@ export function useStaging(view: ViewMessage, send: (m: ClientMessage) => boolea
           else setStaged({ s1: s.s1, s2: first });
         } else {
           const selectedIndex = options.findIndex((o) => sameMark(o, selected));
-          const next = selectedIndex < 0 ? options[0] : options[selectedIndex + 1] ?? null;
+          const next = selectedIndex < 0 ? options[0] : (options[selectedIndex + 1] ?? null);
           if (!next) {
             if (sameMark(s.s1, selected)) setStaged({ s1: null, s2: s.s2 });
             else setStaged({ s1: s.s1, s2: null });

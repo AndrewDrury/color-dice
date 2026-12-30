@@ -86,10 +86,11 @@ describe("turn clarity (T-NEW-9)", () => {
     expect(chips.filter((c) => c.classList.contains("is-dim")).length).toBe(chips.length - 1);
   });
 
-  it("only a penalty is possible: one Pass (−5) button sends both passes", () => {
+  it("only a penalty is possible: one confirmed Pass (−5) sends both passes", () => {
     show(makeGameView({ lockedColors: [...ALL] }));
     render(<Game code={CODE} />);
     fireEvent.click(screen.getByText("Pass (−5)"));
+    fireEvent.click(screen.getByRole("button", { name: /^Take penalty/ }));
     expect(sent).toEqual([
       { type: "turn", turn: 9, action1: { kind: "PASS" }, action2: { kind: "PASS" } },
     ]);
@@ -102,7 +103,7 @@ describe("turn clarity (T-NEW-9)", () => {
       player(2),
     ];
     const v = (canUndo: boolean) =>
-      makeGameView({ active: 1, decision: true, gamePlayers: players, canUndo, pass1: false });
+      makeGameView({ active: 0, decision: true, gamePlayers: players, canUndo, pass1: false });
     show(v(true));
     render(<Game code={CODE} />);
     expect(screen.getByText("Waiting for Dev…")).toBeTruthy();

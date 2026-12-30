@@ -86,7 +86,7 @@ describe("DiceTray", () => {
     expect(c.querySelector(".tray__sum")?.textContent).toContain("8");
   });
 
-  it("reveals faces one die at a time, left to right, 400 ms apart; sum after the 2nd white", () => {
+  it("reveals faces one die at a time, left to right, 220 ms apart; sum after the 2nd white", () => {
     const onLanded = vi.fn();
     const locked = { lockedColors: ["YELLOW"] as const, onLanded };
     const view = render(<DiceTray {...props({ roll: null, ...locked })} />);
@@ -100,26 +100,26 @@ describe("DiceTray", () => {
       act(() => {
         vi.advanceTimersByTime(ms);
       });
-    tick(550 + 239);
+    tick(400 + 239);
     expect(faced()).toEqual([]);
     expect(c.querySelector(".tray__sum")).toBeNull();
     tick(1);
     expect(faced()).toEqual(["WHITE_1"]);
     expect(dieEl(c, "WHITE_1")?.getAttribute("aria-label")).toBe("White die: 3");
     expect(c.querySelector(".tray__sum")).toBeNull();
-    tick(399);
+    tick(219);
     expect(faced()).toEqual(["WHITE_1"]);
     tick(1);
     expect(faced()).toEqual(["WHITE_1", "WHITE_2"]);
     expect(c.querySelector(".tray__sum")?.textContent).toBe("8");
     // YELLOW is locked: the next landing is RED, one gap later, no hole in the timing.
-    tick(400);
+    tick(220);
     expect(faced()).toEqual(["WHITE_1", "WHITE_2", "RED"]);
-    tick(400);
+    tick(220);
     expect(faced()).toEqual(["WHITE_1", "WHITE_2", "RED", "GREEN"]);
     expect(onLanded).not.toHaveBeenCalled();
     expect(c.querySelector(".tray[data-settled]")).toBeNull();
-    tick(400);
+    tick(220);
     expect(faced()).toEqual(["WHITE_1", "WHITE_2", "RED", "GREEN", "BLUE"]);
     tick(110);
     expect(onLanded).toHaveBeenCalledTimes(1);

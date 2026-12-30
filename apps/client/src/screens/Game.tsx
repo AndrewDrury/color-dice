@@ -326,8 +326,7 @@ export function Board({
   // T-NEW-22: lazy idle nudge; it decides itself whether the game waits on me.
   useWakeLock(!gameOver);
   useGameKeys({
-    canRoll:
-      view.you.canRoll && panel === null && !rematching && !gameOver && !showRollOff,
+    canRoll: view.you.canRoll && panel === null && !rematching && !gameOver && !showRollOff,
     canPass: canPrimaryAction && !pendingPenaltyPass,
     canPenaltyPass: canPrimaryAction && pendingPenaltyPass,
     canUndo: st.s1 !== null || st.s2 !== null || (view.you.canUndo && !noMove),
@@ -345,9 +344,15 @@ export function Board({
 
   // T-FIX-12: on desktop Roll lives in the sticky action bar (always in view); elsewhere under the dice.
   const rollButton = view.you.canRoll ? (
-    <RollButton controls={rollControls} class="btn btn-primary g-primary g-rollbtn" disabled={rolling}>
+    <RollButton
+      controls={rollControls}
+      class="btn btn-primary g-primary g-rollbtn"
+      disabled={rolling}
+    >
       <span class="g-btn-main">{t("action.roll")}</span>
-      <em class="g-btn-key">{t("keys.cap.roll")}</em>
+      <em class="g-btn-key" aria-hidden="true">
+        {t("keys.cap.roll")}
+      </em>
     </RollButton>
   ) : null;
   const actionBar = (
@@ -458,7 +463,9 @@ export function Board({
         ) : null}
       </main>
       {viewport !== "desktop" ? actionBar : null}
-      {!gameOver ? <ChatLayer send={conn.send} myMove={myMove} phone={viewport === "phone"} /> : null}
+      {!gameOver ? (
+        <ChatLayer send={conn.send} myMove={myMove} phone={viewport === "phone"} />
+      ) : null}
       {toast ? <div class="g-toast">{toast}</div> : null}
       <LockPopup queue={flow.queue} shift={flow.shift} />
       {IdleNudgeView ? (

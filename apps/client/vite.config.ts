@@ -14,8 +14,7 @@ function versionFile(): Plugin {
   return {
     name: "cd-version-json",
     transformIndexHtml() {
-      return [
-      ];
+      return [];
     },
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "version.json", source: body });

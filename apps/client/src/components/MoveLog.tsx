@@ -72,7 +72,7 @@ export function MoveLog({ view }: { view: ViewMessage }) {
     <section class="card g-log" aria-label={t("log.title")}>
       <h2 class="g-log-title">{t("log.heading")}</h2>
       {twoPlayer && meInfo && oppInfo ? (
-        <div class="lg-head g-log-player-head" aria-label="Players">
+        <div class="lg-head g-log-player-head">
           <div class="lg-split">
             <div class={`lg-side is-others pc-${oppInfo.profile?.color ?? "slate"}`}>
               <span class="lg-side-title">{t("opp.aria")}</span>
@@ -94,39 +94,37 @@ export function MoveLog({ view }: { view: ViewMessage }) {
             </div>
           </div>
         </div>
-      ) : (
-        meInfo ? (
-          <div class="lg-head g-log-player-head" aria-label="Players">
-            <div class="lg-split">
-              <div class="lg-side is-others">
-                <span class="lg-side-title">{t("opp.aria")}</span>
-                <span class="lg-opponents">
-                  {oppInfos.map((opponent) => (
-                    <span
-                      key={opponent.name}
-                      class={`lg-actor pc-${opponent.profile?.color ?? "slate"}`}
-                    >
-                      <AvatarHover profile={opponent.profile} size={20} name={opponent.name} />
-                      <span class="lg-name" title={opponent.name}>
-                        {opponent.name}
-                      </span>
+      ) : meInfo ? (
+        <div class="lg-head g-log-player-head">
+          <div class="lg-split">
+            <div class="lg-side is-others">
+              <span class="lg-side-title">{t("opp.aria")}</span>
+              <span class="lg-opponents">
+                {oppInfos.map((opponent) => (
+                  <span
+                    key={opponent.name}
+                    class={`lg-actor pc-${opponent.profile?.color ?? "slate"}`}
+                  >
+                    <AvatarHover profile={opponent.profile} size={20} name={opponent.name} />
+                    <span class="lg-name" title={opponent.name}>
+                      {opponent.name}
                     </span>
-                  ))}
-                </span>
-              </div>
-              <div class={`lg-side is-mine pc-${meInfo.profile?.color ?? "slate"}`}>
-                <span class="lg-side-title">{t("profile.you")}</span>
-                <span class="lg-actor">
-                  <AvatarHover profile={meInfo.profile} size={20} name={meInfo.name} self />
-                  <span class="lg-name" title={meInfo.name}>
-                    {meInfo.name}
                   </span>
+                ))}
+              </span>
+            </div>
+            <div class={`lg-side is-mine pc-${meInfo.profile?.color ?? "slate"}`}>
+              <span class="lg-side-title">{t("profile.you")}</span>
+              <span class="lg-actor">
+                <AvatarHover profile={meInfo.profile} size={20} name={meInfo.name} self />
+                <span class="lg-name" title={meInfo.name}>
+                  {meInfo.name}
                 </span>
-              </div>
+              </span>
             </div>
           </div>
-        ) : null
-      )}
+        </div>
+      ) : null}
       <div class="g-log-wrap">
         <div class="g-log-scroll" ref={box} onScroll={measure} data-testid="log-scroll">
           {lines.length === 0 ? (
@@ -169,16 +167,18 @@ export function MoveLog({ view }: { view: ViewMessage }) {
                                     {m.number}
                                   </span>
                                 ))}
-                                    {opp?.passed ? <span class="lg-pass">Pass</span> : null}
-                                    {opp?.penalty ? <span class="lg-pen">−5</span> : null}
-                                    {(opp?.locks ?? []).map((c) => (
-                                      <span
-                                        key={`opp:${l.id}:lock:${c}`}
-                                        class={`lg-lock c-${cssColor(c)}`}
-                                      >
-                                        <LockIcon size={14} />
-                                      </span>
-                                    ))}
+                                {opp?.passed ? (
+                                  <span class="lg-pass">{t("action.pass")}</span>
+                                ) : null}
+                                {opp?.penalty ? <span class="lg-pen">−5</span> : null}
+                                {(opp?.locks ?? []).map((c) => (
+                                  <span
+                                    key={`opp:${l.id}:lock:${c}`}
+                                    class={`lg-lock c-${cssColor(c)}`}
+                                  >
+                                    <LockIcon size={14} />
+                                  </span>
+                                ))}
                               </span>
                             </span>
                           </div>
@@ -195,7 +195,9 @@ export function MoveLog({ view }: { view: ViewMessage }) {
                                     {m.number}
                                   </span>
                                 ))}
-                                {mine?.passed ? <span class="lg-pass">Pass</span> : null}
+                                {mine?.passed ? (
+                                  <span class="lg-pass">{t("action.pass")}</span>
+                                ) : null}
                                 {mine?.penalty ? <span class="lg-pen">−5</span> : null}
                                 {(mine?.locks ?? []).map((c) => (
                                   <span
@@ -232,7 +234,9 @@ export function MoveLog({ view }: { view: ViewMessage }) {
                                         {m.number}
                                       </span>
                                     ))}
-                                    {a.passed ? <span class="lg-pass">Pass</span> : null}
+                                    {a.passed ? (
+                                      <span class="lg-pass">{t("action.pass")}</span>
+                                    ) : null}
                                     {a.penalty ? <span class="lg-pen">−5</span> : null}
                                     {a.locks.map((c) => (
                                       <span
@@ -267,7 +271,9 @@ export function MoveLog({ view }: { view: ViewMessage }) {
                                         {m.number}
                                       </span>
                                     ))}
-                                    {a.passed ? <span class="lg-pass">Pass</span> : null}
+                                    {a.passed ? (
+                                      <span class="lg-pass">{t("action.pass")}</span>
+                                    ) : null}
                                     {a.penalty ? <span class="lg-pen">−5</span> : null}
                                     {a.locks.map((c) => (
                                       <span

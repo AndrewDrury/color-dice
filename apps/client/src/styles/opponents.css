@@ -48,7 +48,6 @@
 }
 .g-opp.is-phone .g-chip-body {
   align-self: stretch;
-  align-items: flex-start;
   flex-direction: row;
   align-items: center;
   gap: 6px;

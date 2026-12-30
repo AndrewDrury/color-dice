@@ -460,6 +460,7 @@ export function DemoScreen() {
                         queue: [
                           {
                             id: 1,
+                            kind: "lock",
                             color: "RED",
                             text: t("lock.byYou", { color: colorName("RED") }),
                           },
@@ -476,6 +477,7 @@ export function DemoScreen() {
                           queue: [
                             {
                               id: 2,
+                              kind: "lock",
                               color: "YELLOW",
                               text: t("lock.byYou", { color: colorName("YELLOW") }),
                             },

@@ -20,8 +20,18 @@ import { byJoinOrder, isOnline, playerId, seatIdOf } from "./room-lobby-ops";
 import type { RollOffState, RoomMeta, SeatRecord } from "./room-store";
 
 const CPU_NAMES = [
-  "Mochi", "Pixel", "Biscuit", "Nova", "Pebble", "Mango",
-  "Luna", "Poppy", "Noodle", "Gizmo", "Coco", "Ziggy",
+  "Mochi",
+  "Pixel",
+  "Biscuit",
+  "Nova",
+  "Pebble",
+  "Mango",
+  "Luna",
+  "Poppy",
+  "Noodle",
+  "Gizmo",
+  "Coco",
+  "Ziggy",
 ];
 
 function previewSeed(text: string): number {

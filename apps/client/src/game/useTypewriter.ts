@@ -37,7 +37,10 @@ export function useTypewriter(
       const head = q[0];
       if (head) {
         n.current += ((now - last) / Math.min(25, 1200 / head.len)) * rate;
-        if (n.current >= head.len) q.shift(), (n.current = 0);
+        if (n.current >= head.len) {
+          q.shift();
+          n.current = 0;
+        }
         tick((v) => v + 1);
       }
       last = now;

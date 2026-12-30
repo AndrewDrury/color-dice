@@ -40,8 +40,18 @@ export async function startLobbyGame(
   const neededCpu = cpuCount - existingCpuSeats.length;
   const added: SeatRecord[] = [];
   const cpuNames = [
-    "Mochi", "Pixel", "Biscuit", "Nova", "Pebble", "Mango",
-    "Luna", "Poppy", "Noodle", "Gizmo", "Coco", "Ziggy",
+    "Mochi",
+    "Pixel",
+    "Biscuit",
+    "Nova",
+    "Pebble",
+    "Mango",
+    "Luna",
+    "Poppy",
+    "Noodle",
+    "Gizmo",
+    "Coco",
+    "Ziggy",
   ];
   const shuffledNames = [...cpuNames];
   for (let i = shuffledNames.length - 1; i > 0; i--) {
@@ -64,7 +74,8 @@ export async function startLobbyGame(
       const colorPool = availableColors.length > 0 ? availableColors : [...PROFILE_COLORS];
       const color = colorPool[Math.floor(Math.random() * colorPool.length)] ?? "slate";
       usedColors.add(color);
-      const cat = PROFILE_CATS[Math.floor(Math.random() * PROFILE_CATS.length)] ?? DEFAULT_PROFILE_CAT;
+      const cat =
+        PROFILE_CATS[Math.floor(Math.random() * PROFILE_CATS.length)] ?? DEFAULT_PROFILE_CAT;
       let seatId = `cpu${(nextOrder + i + 1).toString(36).padStart(5, "0")}`;
       while (usedIds.has(seatId)) seatId += "x";
       seatId = seatId.slice(0, 8).padEnd(8, "0");

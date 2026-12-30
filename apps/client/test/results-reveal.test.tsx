@@ -277,7 +277,7 @@ describe("reveal completion, reduced motion, buttons", () => {
     mount(overView([9, 2], [0]));
     const foot = () => document.querySelector(".rv-foot") as HTMLElement;
     expect(foot().textContent).toContain("Rematch");
-    expect(foot().textContent).toContain("Back to home");
+    expect(foot().textContent).toContain("Back to lobby");
     tick(FIRST_STEP_MS + 5000);
     expect(foot().textContent).toContain("Rematch");
     tick(10_000);

@@ -32,7 +32,7 @@ export const ROLL_TIMING = Object.freeze({
 });
 
 /**
- * Gameplay reveal (D-L9): 400 ms between landings. Kept apart from `ROLL_TIMING` (shared with
+ * Gameplay reveal (D-L9): the pause between landings. Kept apart from `ROLL_TIMING` (shared with
  * the roll-off and turn summary, whose 70 ms stagger is unchanged).
  */
 export const GAMEPLAY_TIMING = Object.freeze({ landGap: 220 });

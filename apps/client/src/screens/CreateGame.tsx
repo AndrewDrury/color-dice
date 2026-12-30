@@ -52,7 +52,9 @@ export function CreateGame() {
   const setupParam = new URLSearchParams(globalThis.location?.search ?? "").get("players");
   const setupNumber = setupParam === null ? null : Number(setupParam);
   const setupPlayers =
-    setupNumber !== null && Number.isInteger(setupNumber) && setupNumber >= MIN_PLAYERS &&
+    setupNumber !== null &&
+    Number.isInteger(setupNumber) &&
+    setupNumber >= MIN_PLAYERS &&
     setupNumber <= MAX_PLAYERS
       ? setupNumber
       : null;

@@ -186,8 +186,7 @@ export function Settings({
   gameCode?: string;
 }) {
   const prefs = usePrefs();
-  const deployVersion =
-    typeof __DEPLOY_VERSION__ === "undefined" ? "dev" : __DEPLOY_VERSION__;
+  const deployVersion = typeof __DEPLOY_VERSION__ === "undefined" ? "dev" : __DEPLOY_VERSION__;
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [leaveError, setLeaveError] = useState<string | null>(null);
@@ -232,7 +231,9 @@ export function Settings({
                     try {
                       await leaveGame(gameCode, getSession(gameCode)?.token ?? "");
                     } catch (err) {
-                      if (!(err instanceof ApiError && (err.status === 401 || err.status === 404))) {
+                      if (
+                        !(err instanceof ApiError && (err.status === 401 || err.status === 404))
+                      ) {
                         markLeaving(gameCode, false);
                         setLeaving(false);
                         setLeaveError(requestErrorText(err));

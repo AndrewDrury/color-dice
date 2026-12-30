@@ -187,12 +187,18 @@ describe("selection in the game screen (T-NEW-19)", () => {
     expect(red.getAttribute("aria-pressed")).toBeNull();
   });
   it("number keys cycle selectable dice through scorecard rows and deselect", () => {
-    show(makeGameView({ phase: "ACTION_2", active: 0, legal2: [
-      { whiteDie: 0, color: "RED", number: 8 },
-      { whiteDie: 1, color: "YELLOW", number: 8 },
-      { whiteDie: 0, color: "GREEN", number: 8 },
-      { whiteDie: 1, color: "BLUE", number: 8 },
-    ] }));
+    show(
+      makeGameView({
+        phase: "ACTION_2",
+        active: 0,
+        legal2: [
+          { whiteDie: 0, color: "RED", number: 8 },
+          { whiteDie: 1, color: "YELLOW", number: 8 },
+          { whiteDie: 0, color: "GREEN", number: 8 },
+          { whiteDie: 1, color: "BLUE", number: 8 },
+        ],
+      }),
+    );
     render(<Game code={CODE} />);
 
     fireEvent.keyDown(document, { key: "8" });
