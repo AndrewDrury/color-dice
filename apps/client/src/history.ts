@@ -2,6 +2,7 @@
  * Device-local game history (J5): which games this browser won, tied or lost. Never sent anywhere.
  * Stored in localStorage with an in-memory fallback; storage content is untrusted, so every
  * read is sanitized (shape, bounds, dedupe) and the list is capped at `HISTORY_CAP`.
+ * The game lobby reads the same key to show stats for all games: keep the entry shape compatible.
  */
 import {
   GameCodeSchema,
@@ -36,7 +37,7 @@ export interface HistoryEntry {
 }
 
 export const HISTORY_KEY = "colorDice:history";
-export const HISTORY_CAP = 200;
+export const HISTORY_CAP = 1000;
 
 type Listener = () => void;
 
@@ -166,8 +167,8 @@ export function recordGame(entry: HistoryEntry): void {
 const TRANSFER_PREFIX = "CD2.";
 /** Legacy code version: carries won/lost (1/0) instead of W/T/L. Still accepted on import. */
 const LEGACY_PREFIX = "CD1.";
-/** 200 entries are ~14 KB of JSON; anything far beyond that is not one of our codes. */
-const TRANSFER_MAX_CHARS = 40_000;
+/** A full history without details is ~45 KB encoded; anything far beyond that is not one of our codes. */
+const TRANSFER_MAX_CHARS = 60_000;
 
 /** Compact, versioned text code for moving the record to another device. No names. */
 export function exportTransferCode(): string {

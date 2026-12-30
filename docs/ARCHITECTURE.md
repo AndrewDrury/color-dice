@@ -86,7 +86,7 @@ Join, reclaim, start, leave and kick go over HTTP (above) and answer with a seat
 Preact + Vite, state in a small store (`store.ts`) fed by `ws.ts` (auth first, reconnect with backoff) and `api.ts` (bearer-token HTTP). Screens: Home, Create, Join, Reclaim, Waiting room, Game, Game over. Game components render the `view` and highlight only the options the server lists in `you.legalAction1/2`.
 
 - **Sessions and device storage**: per-room session tokens, remembered room passwords (opt-out), preferences and history live in `localStorage` under `colorDice:*` keys, always read defensively. A record transfer code moves the record between devices.
-- **History**: `history.ts` keeps this device's own results (W, T or L per game, capped at 200, de-duplicated by room code and game number) and never sends them anywhere.
+- **History**: `history.ts` keeps this device's own results (W, T or L per game, capped at 1,000, de-duplicated by room code and game number) and never sends them anywhere. The game lobby, served from the same origin, reads the same key to show stats across games.
 - **i18n**: English, French and Spanish. With the default "auto" setting the language is the first of `navigator.languages` whose primary subtag is en, fr or es (else English); Settings can force one. Catalogs load lazily; `npm run lint:i18n` enforces identical keys in all three.
 - **Feel**: CSS 3D dice, WebAudio sound, vibration where supported, wake lock, reduced-motion respected, keyboard shortcuts on desktop. No `innerHTML` is used anywhere (`npm run lint:nohtml`).
 - **Config**: `VITE_SERVER_URL` is the Worker origin baked in at build time (default `http://localhost:8787`); `VITE_BASE` is the Pages sub-path.

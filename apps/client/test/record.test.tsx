@@ -128,7 +128,7 @@ describe("device history storage", () => {
     expect(historyTotals()).toEqual({ wins: 1, ties: 0, losses: 1 });
   });
 
-  it("dedupes by code + game and caps at 200 (newest kept)", () => {
+  it("dedupes by code + game and caps the list (newest kept)", () => {
     recordGame({ code: CODE, game: 1, result: "W", at: 1 });
     recordGame({ code: CODE, game: 1, result: "L", at: 2 });
     expect(getHistory()).toHaveLength(1);
@@ -165,7 +165,7 @@ describe("device history storage", () => {
     expect(sanitizeHistory({ not: "array" })).toEqual([]);
     expect(
       sanitizeHistory(
-        Array.from({ length: 500 }, (_, i) => ({ code: CODE, game: i + 1, won: true, at: i })),
+        Array.from({ length: HISTORY_CAP + 300 }, (_, i) => ({ code: CODE, game: i + 1, won: true, at: i })),
       ),
     ).toHaveLength(HISTORY_CAP);
   });
