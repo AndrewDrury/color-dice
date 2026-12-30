@@ -206,6 +206,20 @@ export function Home({ route }: HomeProps) {
 
   return (
     <main class="stack" style={{ paddingBlock: "var(--s6)" }}>
+      {import.meta.env.VITE_LOBBY_URL ? (
+        <a
+          href={import.meta.env.VITE_LOBBY_URL}
+          style={{
+            alignSelf: "flex-start",
+            display: "inline-flex",
+            alignItems: "center",
+            minHeight: "var(--tap)",
+            color: "inherit",
+          }}
+        >
+          ← {t("home.allGames")}
+        </a>
+      ) : null}
       <header class="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <h1 style={{ fontSize: "var(--fs-title)" }}>Color Dice</h1>
         <div class="row">

@@ -51,7 +51,7 @@ The first `npm run e2e` may need the Playwright browsers installed (`npx playwri
 ## Deploy
 
 - Server (Cloudflare Worker with Durable Objects): sign in once with `npx wrangler login`, then `npm run deploy -w apps/server`.
-- Client (static files): `npm run build` produces `apps/client/dist`, which is published to GitHub Pages. At build time it reads `VITE_SERVER_URL` (the deployed Worker address, no trailing slash). Set it as a repository variable in GitHub: Settings, Secrets and variables, Actions, Variables. `VITE_BASE` sets the Pages sub-path (for example `/color-dice/`).
+- Client (static files): `npm run build` produces `apps/client/dist`, which is published to GitHub Pages. At build time it reads `VITE_SERVER_URL` (the deployed Worker address, no trailing slash). Set it as a repository variable in GitHub: Settings, Secrets and variables, Actions, Variables. `VITE_BASE` sets the Pages sub-path (for example `/color-dice/`). `VITE_LOBBY_URL` (optional, also a repository variable) adds an "All games" link on the home screen to the game lobby.
 - Set the Worker's `ALLOWED_ORIGINS` in `apps/server/wrangler.jsonc` to the Pages origin so browsers may connect.
 
 ## Free-plan limits

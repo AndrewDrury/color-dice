@@ -1,6 +1,7 @@
 import type { home as en } from "../en/home";
 
 export const home: Record<keyof typeof en, string> = {
+  "home.allGames": "Tous les jeux",
   "home.yourGames": "Tes parties",
   "home.status.lobby": "en attente",
   "home.status.playing": "en cours",

@@ -233,3 +233,18 @@ describe("Home record", () => {
     _resetHistoryForTests();
   });
 });
+
+describe("link back to the game lobby", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("shows only when the build has a lobby address", () => {
+    render(<Home route={{ screen: "home", code: null }} />);
+    expect(screen.queryByRole("link", { name: /All games/ })).toBeNull();
+    cleanup();
+    vi.stubEnv("VITE_LOBBY_URL", "/game-lobby/");
+    render(<Home route={{ screen: "home", code: null }} />);
+    expect(screen.getByRole("link", { name: /All games/ }).getAttribute("href")).toBe(
+      "/game-lobby/",
+    );
+  });
+});

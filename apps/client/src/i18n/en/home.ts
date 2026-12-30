@@ -1,4 +1,5 @@
 export const home = {
+  "home.allGames": "All games",
   "home.yourGames": "Your games",
   "home.status.lobby": "waiting to start",
   "home.status.playing": "in progress",
