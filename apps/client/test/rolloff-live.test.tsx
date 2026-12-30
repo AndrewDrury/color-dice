@@ -52,6 +52,14 @@ const tick = (ms: number) =>
   });
 
 describe("RollOffLive", () => {
+  it("shows player names before the game state exists", () => {
+    const view = liveView([null, null], 1);
+    expect(view.game).toBeNull();
+    render(<RollOffLive view={view} send={() => true} />);
+    expect(seats().map((s) => s.querySelector(".ro-name")?.textContent)).toEqual(
+      seats().map((_, i) => view.seats[i]?.name),
+    );
+  });
   it("each roll-off column contains the authoritative avatar above its die", () => {
     render(<RollOffLive view={liveView([null, null], 1)} send={() => true} />);
     for (const seat of seats()) {

@@ -192,9 +192,16 @@ export async function mark(page: Page, color: string, n: number) {
   await page.locator(".g-submit").click();
 }
 
-/** One-click pass / skip (K4.4): it sends at once. */
+/** Pass / skip. A pass that costs −5 asks first; this confirms it. */
 export async function pass(page: Page) {
-  await page.locator(".g-submit").click();
+  const confirm = page.getByRole("button", { name: /^Take penalty/ });
+  if (!(await confirm.isVisible())) {
+    const submit = page.locator(".g-submit");
+    const costs = await submit.evaluate((el) => el.classList.contains("is-danger"));
+    await submit.click({ timeout: 5000 });
+    if (!costs) return;
+  }
+  await confirm.click({ timeout: 5000 });
 }
 
 /** Tap Roll and wait until every die has landed (has data-face) and the tray has settled. */

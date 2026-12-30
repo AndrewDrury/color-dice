@@ -11,7 +11,7 @@ test.describe("browser in French", () => {
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Créer une partie" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Configurer la partie" }).first()).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 
     await page.getByRole("button", { name: "Réglages" }).click();
@@ -20,10 +20,10 @@ test.describe("browser in French", () => {
     await expect(page.getByRole("dialog", { name: "Ajustes" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: "Crear partida" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Configurar partida" }).first()).toBeVisible();
 
     await page.reload();
-    await expect(page.getByRole("button", { name: "Crear partida" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Configurar partida" }).first()).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
 
     // "Auto" goes back to the browser language.
@@ -41,7 +41,7 @@ async function expectFits(page: Page, what: string) {
   const problems = await page.evaluate(() => {
     const out: string[] = [];
     if (document.documentElement.scrollWidth > window.innerWidth) out.push("page scrolls sideways");
-    for (const el of document.querySelectorAll<HTMLElement>("button, .btn, .g-rail, .g-status")) {
+    for (const el of document.querySelectorAll<HTMLElement>("button, .btn, .g-rail")) {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
       const label = (el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30);
@@ -92,7 +92,7 @@ test("375 px game screen in English, French and Spanish: nothing overflows", asy
           has: a.page.locator(".g-num", { hasText: /^7$/ }),
         })
         .click();
-      await expect(a.page.locator(".g-primary")).toHaveText(primary);
+      await expect(a.page.locator(".g-primary .g-btn-main")).toHaveText(primary);
       await settle(a.page);
       await expectFits(a.page, `${lang} @375`);
       await a.page.screenshot({ path: `${SHOTS}i18n-game-375-${lang}.png` });

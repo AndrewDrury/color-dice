@@ -42,11 +42,9 @@ interface SeatInfo {
   profile: Profile | undefined;
 }
 
-const rollOffSeatName = (view: ViewMessage, seat: number): string => {
-  const record = view.seats[seat];
-  if (record?.kind === "cpu") return record.name;
-  return seatName(view, seat);
-};
+/** Before the game exists (live roll-off), seat i is the i-th seat of the room, in join order. */
+const rollOffSeatName = (view: ViewMessage, seat: number): string =>
+  (view.game ? undefined : view.seats[seat]?.name) ?? seatName(view, seat);
 
 /** Seats holding the highest face of a round (0 / null = did not roll). */
 const leaders = (faces: readonly (number | null)[]): number[] => {

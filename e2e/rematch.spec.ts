@@ -1,5 +1,14 @@
 import type { Browser, Page } from "@playwright/test";
-import { createGame, expect, joinGame, type Player, queueDice, startGame, test } from "./fixtures";
+import {
+  createGame,
+  expect,
+  joinGame,
+  type Player,
+  pass,
+  queueDice,
+  startGame,
+  test,
+} from "./fixtures";
 import { closeAll, expectGameOver, newPlayer, roll, uid, waitForRoller } from "./helpers";
 
 /** The score reveal covers the results until it is closed: Skip (if still running), then "Show full score cards". */
@@ -38,7 +47,7 @@ async function passUntil(players: Player[], done: () => Promise<void>): Promise<
     for (const { page } of players) {
       const btn = page.locator(".g-submit");
       if ((await btn.isVisible()) && (await btn.isEnabled())) {
-        await btn.click({ timeout: 2000 });
+        await pass(page);
       }
     }
     await done();

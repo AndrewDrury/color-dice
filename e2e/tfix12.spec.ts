@@ -6,6 +6,7 @@ import {
   expect,
   joinGame,
   type Player,
+  pass,
   queueDice,
   startGame,
   test,
@@ -21,7 +22,7 @@ async function passUntil(players: Player[], done: () => Promise<void>) {
   await expect(async () => {
     for (const { page } of players) {
       const btn = page.locator(".g-submit");
-      if ((await btn.isVisible()) && (await btn.isEnabled())) await btn.click({ timeout: 2000 });
+      if ((await btn.isVisible()) && (await btn.isEnabled())) await pass(page);
     }
     await done();
   }).toPass({ timeout: 25_000, intervals: [100] });

@@ -18,8 +18,8 @@ test("two players pick different profiles; both show on each screen and are reme
     await a.page.locator('label:has(input[name="maxPlayers"][value="3"])').click();
     await a.page.getByRole("radio", { name: "Indigo", exact: true }).click();
     await expect(a.page.getByRole("radio", { name: "Indigo", exact: true })).toBeChecked();
-    await a.page.getByRole("radio", { name: "dance cat", exact: true }).click();
-    await expect(a.page.getByRole("radio", { name: "dance cat", exact: true })).toBeChecked();
+    await a.page.getByRole("radio", { name: "cat dance", exact: true }).click();
+    await expect(a.page.getByRole("radio", { name: "cat dance", exact: true })).toBeChecked();
     await a.page.getByRole("button", { name: "Create game" }).last().click();
     await expect(a.page.getByRole("button", { name: "Leave" })).toBeVisible();
     const code = new URL(a.page.url()).searchParams.get("game") ?? "";

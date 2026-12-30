@@ -30,12 +30,12 @@ test("active confirms both steps together before the passive player decides", as
     await expect(status(a.page)).toContainText("Pick the white total 7");
     await expect(status(b.page)).toContainText("Mark the white total 7");
     // Nothing staged: the one button is a penalty pass, not Submit.
-    await expect(a.page.locator(".g-submit")).toHaveText("Pass (−5)");
-    await expect(b.page.locator(".g-submit")).toHaveText("Pass");
+    await expect(a.page.locator(".g-submit .g-btn-main")).toHaveText("Pass (−5)");
+    await expect(b.page.locator(".g-submit .g-btn-main")).toHaveText("Pass");
 
     await a.page.getByRole("button", { name: /^Red 7,/ }).click();
     await a.page.getByRole("button", { name: /^Yellow 7,/ }).click();
-    await expect(a.page.locator(".g-submit")).toHaveText("Submit");
+    await expect(a.page.locator(".g-submit .g-btn-main")).toHaveText("Submit");
     await a.page.getByRole("button", { name: "Submit" }).click();
 
     // The turn waits for Boris; Alma needs no further click.
@@ -64,7 +64,7 @@ test("active can toggle a staged box off and on; one Submit sends both and the t
     await a.page.getByRole("button", { name: /^Yellow 7,/ }).click();
     // Tapping a staged box unselects it; nothing is sent and there is no "Waiting for" yet.
     await a.page.getByRole("button", { name: /^Yellow 7,/ }).click();
-    await expect(a.page.locator(".g-submit")).toHaveText("Submit");
+    await expect(a.page.locator(".g-submit .g-btn-main")).toHaveText("Submit");
     await expect(status(a.page)).not.toContainText("Waiting for");
     await a.page.getByRole("button", { name: /^Yellow 7,/ }).click();
     await a.page.getByRole("button", { name: "Submit" }).click();
