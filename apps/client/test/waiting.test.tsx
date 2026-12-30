@@ -153,12 +153,12 @@ describe("WaitingRoom", () => {
     expect(screen.getByText("Host")).toBeTruthy();
   });
 
-  it("host sees Start, kick buttons and settings", () => {
+  it("host sees Start, kick buttons and settings", async () => {
     show(view({ seats: 2 }));
     expect(screen.getByRole("button", { name: "Start game" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Remove Sam" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Remove Andrew" })).toBeNull();
-    expect(screen.getByText("Room settings")).toBeTruthy();
+    expect(await screen.findByText("Room settings")).toBeTruthy(); // lazy chunk
   });
 
   it("shows CPU badges and host add/remove controls without offline status", async () => {
@@ -370,7 +370,7 @@ describe("Invite", () => {
     vi.mocked(api.resetInvite).mockResolvedValue({ inviteKey: "n".repeat(43) });
     show(view({ host: true }));
     await flush();
-    fireEvent.click(screen.getByRole("button", { name: "Reset invite link" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Reset invite link" }));
     await flush();
     expect(api.resetInvite).toHaveBeenCalledWith(CODE, TOKEN);
   });

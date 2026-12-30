@@ -14,7 +14,6 @@ import { ChatControls, ChatLayer } from "../components/ChatButton";
 import { InviteButton } from "../components/CopyButton";
 import { Dialog } from "../components/Dialog";
 import { FieldError, requestErrorText } from "../components/Field";
-import { RoomSettings } from "../components/RoomSettings";
 import { type Seat, SeatList } from "../components/SeatList";
 import { SelfBadge } from "../components/SelfBadge";
 import { type Panel, Panels } from "../components/Settings";
@@ -53,7 +52,12 @@ export function WaitingRoom({ code }: WaitingRoomProps) {
   const [EditFields, setEditFields] = useState<
     typeof import("../components/EditSelf").EditSelfFields | null
   >(null);
+  // Host only: the settings card is a lazy chunk.
+  const [RoomSettings, setRoomSettings] = useState<
+    typeof import("../components/RoomSettings").RoomSettings | null
+  >(null);
   useEffect(() => {
+    void import("../components/RoomSettings").then((m) => setRoomSettings(() => m.RoomSettings));
     void import("../components/EditSelf").then((m) => setEditFields(() => m.EditSelfFields));
   }, []);
   const [busy, setBusy] = useState(false);
@@ -333,7 +337,7 @@ export function WaitingRoom({ code }: WaitingRoomProps) {
       ) : null}
       <FieldError text={error} />
 
-      {view && isHost ? (
+      {view && isHost && RoomSettings ? (
         <RoomSettings
           code={code}
           token={token}
