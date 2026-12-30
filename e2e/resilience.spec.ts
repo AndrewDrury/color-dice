@@ -51,6 +51,10 @@ test("offline for 20 s: banner shows, then the game resumes", async ({ browser }
   test.setTimeout(120_000);
   const { a, b, net } = await startTwo(browser, "Offline", true);
   try {
+    // The idle-loaded chat chunk must be in, or it fails offline and the page reloads afterwards.
+    await b.page.getByRole("button", { name: "Open chat" }).click();
+    await expect(b.page.getByRole("log", { name: "Chat messages" })).toBeVisible();
+    await b.page.keyboard.press("Escape");
     await net.goOffline();
     await expect(b.page.getByTestId("conn-banner")).toHaveText("Reconnecting…", {
       timeout: 15_000,

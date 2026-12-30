@@ -96,16 +96,21 @@ async function fillJoin(player: Player, password: string) {
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Your name").fill(player.name);
   await dialog.getByLabel("Password", { exact: true }).fill(password);
-  await dialog.getByRole("button", { name: "Join", exact: true }).click();
+  const join = dialog.getByRole("button", { name: "Join", exact: true });
+  await join.click();
   // Joining the last free seat starts the game, so the guest may land on the game screen.
   // (or the opening roll-off, T-NEW-2, for an unscripted game).
-  await expect(
-    page
-      .getByRole("button", { name: "Leave" })
-      .or(page.locator(".g-main"))
-      .or(page.getByTestId("rolloff-roll"))
-      .first(),
-  ).toBeVisible({ timeout: 30_000 });
+  const joined = page
+    .getByRole("button", { name: "Leave" })
+    .or(page.locator(".g-main"))
+    .or(page.getByTestId("rolloff-roll"))
+    .first();
+  // Submitting before the taken colours arrive can be refused; the form then picks a free
+  // colour and asks to join again.
+  const refused = dialog.getByRole("alert").filter({ hasText: /colou?r/i });
+  await expect(joined.or(refused).first()).toBeVisible({ timeout: 30_000 });
+  if (await refused.isVisible()) await join.click();
+  await expect(joined).toBeVisible({ timeout: 30_000 });
 }
 
 /**
