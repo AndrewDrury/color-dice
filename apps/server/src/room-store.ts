@@ -3,7 +3,7 @@
  * `commit` is the only way to record an accepted change: it bumps `version`
  * and `lastActivityAt` and writes the keys in one batch.
  */
-import type { ChatEntry, MaxPlayers, Profile, RoomStatus } from "@cd/protocol";
+import type { ChatEntry, MaxPlayers, Profile, RoomStatus, SwitchTo } from "@cd/protocol";
 import type { StoredPassword } from "./crypto";
 
 export interface RoomMeta {
@@ -70,6 +70,8 @@ export interface RematchOfferState {
   accepted: string[];
   sentAt: number;
   expiresAt: number;
+  /** Set when the table is asked to move to another game. */
+  to?: SwitchTo | undefined;
 }
 
 export const REMATCH_KEY = "rematch";

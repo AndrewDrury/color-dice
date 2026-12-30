@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   CpuCountSchema,
   GameCodeSchema,
+  InviteKeySchema,
   MaxPlayersSchema,
   PasswordSchema,
   PlayerNameSchema,
@@ -11,13 +12,8 @@ import {
   TokenSchema,
 } from "./common";
 import { ErrorCodeSchema } from "./errors";
-import { INVITE_KEY_LENGTH, PLAYER_NAME_MAX, ROOM_NAME_MAX } from "./limits";
+import { PLAYER_NAME_MAX, ROOM_NAME_MAX } from "./limits";
 import { ProfileSchema } from "./profile";
-
-/** Invite key (K2.1): base64url, 43 chars. Travels only in the URL fragment and request bodies. */
-export const InviteKeySchema = z
-  .string()
-  .regex(new RegExp(`^[A-Za-z0-9_-]{${INVITE_KEY_LENGTH}}$`), "invalid invite");
 
 /* ---------- Request bodies (validated by the server) ---------- */
 

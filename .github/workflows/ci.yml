@@ -42,7 +42,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - name: Create local worker vars
         run: cp apps/server/.dev.vars.example apps/server/.dev.vars
       - run: npm run e2e -- --reporter=list,html

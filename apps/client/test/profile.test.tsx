@@ -5,7 +5,9 @@ import { Avatar, ringWidth } from "../src/components/Avatar";
 import { SeatList } from "../src/components/SeatList";
 import {
   _resetRememberedForTests,
+  clearRemembered,
   getRemembered,
+  PLAYER_KEY,
   REMEMBERED_KEY,
   rememberedProfile,
   rememberSubmit,
@@ -54,7 +56,19 @@ describe("remembered profile (T-NEW-13)", () => {
       REMEMBERED_KEY,
       JSON.stringify({ name: "x", profile: { color: "red", cat: "../x" } }),
     );
+    // The copy shared with the other games on the site still holds the last choice.
+    expect(getRemembered().profile).toEqual({ color: "pink", cat: "cat-gif" });
+    localStorage.setItem(PLAYER_KEY, JSON.stringify({ profile: { color: "red", cat: "../x" } }));
     expect(getRemembered().profile).toBeUndefined();
+  });
+
+  it("uses the name and avatar last chosen in another game on the site", () => {
+    rememberSubmit({ code: "ABCDE", name: "Cleo", profile: { color: "teal", cat: "cat-gif" } });
+    const other = { name: "Zed", profile: { color: "sky", cat: "mad-cat" } };
+    localStorage.setItem(PLAYER_KEY, JSON.stringify(other));
+    expect(getRemembered()).toMatchObject(other);
+    clearRemembered();
+    expect(localStorage.getItem(PLAYER_KEY)).toBeNull();
   });
 });
 

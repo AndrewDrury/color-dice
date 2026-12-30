@@ -22,6 +22,8 @@ import {
   type RoomStatus,
   RoomStatusSchema,
   SeatIdSchema,
+  type SwitchTo,
+  SwitchToSchema,
 } from "./common";
 import { type ErrorCode, ErrorCodeSchema } from "./errors";
 import { type PublicGame, PublicGameSchema } from "./http";
@@ -195,6 +197,8 @@ export interface RematchOffer {
   accepted: string[];
   /** Epoch ms; the offer is dropped 10 minutes after it was sent. */
   expiresAt: number;
+  /** Set when the rematch is a different game. */
+  to?: SwitchTo | undefined;
 }
 /** Why an offer went away (absent while it is pending). */
 export type RematchEnd = "started" | "declined" | "cancelled" | "expired";
@@ -205,6 +209,8 @@ export interface RematchOfferMessage {
   reason?: RematchEnd;
   /** Display name of the seat that declined. */
   by?: string;
+  /** With `started`: everyone accepted, continue in this room of another game. */
+  to?: SwitchTo | undefined;
 }
 
 export type ServerMessage =
@@ -422,6 +428,7 @@ export const RematchOfferSchema = z
     fromProfile: ProfileSchema,
     accepted: z.array(SeatIdSchema).max(5),
     expiresAt: z.number().int().min(0),
+    to: SwitchToSchema.optional(),
   })
   .strict();
 export const RematchOfferMessageSchema = z
@@ -430,6 +437,7 @@ export const RematchOfferMessageSchema = z
     offer: RematchOfferSchema.nullable(),
     reason: z.enum(["started", "declined", "cancelled", "expired"]).optional(),
     by: z.string().min(1).max(PLAYER_NAME_MAX).optional(),
+    to: SwitchToSchema.optional(),
   })
   .strict();
 

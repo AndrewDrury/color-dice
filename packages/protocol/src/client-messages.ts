@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { REACTIONS } from "./chat";
-import { ColorSchema, SeatIdSchema, TokenSchema } from "./common";
+import { ColorSchema, PlayerNameSchema, SeatIdSchema, SwitchToSchema, TokenSchema } from "./common";
 import { CHAT_RAW_MAX } from "./limits";
 import { ProfileSchema } from "./profile";
 
@@ -71,7 +71,9 @@ export const TurnMsgSchema = z
 /** Host only (legacy): same as `rematchRequest`; the other seats still have to accept. */
 export const RematchMsgSchema = z.object({ type: z.literal("rematch") }).strict();
 /** T-NEW-30: any non-left seat asks for a rematch once the game is over (the sender accepts). */
-export const RematchRequestMsgSchema = z.object({ type: z.literal("rematchRequest") }).strict();
+export const RematchRequestMsgSchema = z
+  .object({ type: z.literal("rematchRequest"), to: SwitchToSchema.optional() })
+  .strict();
 /** Accept the pending offer; the game restarts when every non-left seat has accepted. */
 export const RematchAcceptMsgSchema = z.object({ type: z.literal("rematchAccept") }).strict();
 /** Decline the pending offer (the requester's own decline is a cancel). Clears it for everyone. */
@@ -94,9 +96,9 @@ export const ReactMsgSchema = z
   .object({ type: z.literal("react"), emoji: z.enum(REACTIONS) })
   .strict();
 
-/** Lobby only: change the seat's colour and cat (T-NEW-13). */
+/** Between games (lobby or finished): change the seat's colour and cat, and optionally its name. */
 export const ProfileMsgSchema = z
-  .object({ type: z.literal("profile"), profile: ProfileSchema })
+  .object({ type: z.literal("profile"), profile: ProfileSchema, name: PlayerNameSchema.optional() })
   .strict();
 
 /** Every game-socket message a client may send. */

@@ -1,11 +1,12 @@
 import type { ViewMessage } from "@cd/protocol";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/preact";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RematchPopup } from "../src/components/RematchPopup";
 import { _resetPlayedRollsForTests } from "../src/fx/useRollAnimation";
 import { diffViews } from "../src/game/feedback";
 import { passTakesPenalty, submitLabel } from "../src/game/staging";
 import { _resetPrefsForTests, setPrefs } from "../src/prefs";
+import { rememberedName } from "../src/remembered";
 import { Game } from "../src/screens/Game";
 import { _resetMemoryForTests, saveSession } from "../src/session";
 import { _resetStoreForTests, applyRematch, applyView } from "../src/store";
@@ -473,7 +474,15 @@ describe("Game screen", () => {
   });
 
   it("shows the rematch requester avatar and lets an opponent accept", async () => {
-    const view = makeGameView({ phase: "GAME_OVER" });
+    const base = makeGameView({ phase: "GAME_OVER" });
+    const view = {
+      ...base,
+      seats: base.seats.map((s) =>
+        s.seatId === base.you.seatId
+          ? { ...s, profile: { color: "sky" as const, cat: "mad-cat" as const } }
+          : s,
+      ),
+    };
     show(view);
     const requester = view.seats.find((s) => s.seatId === seatIdOf(1));
     if (!requester) throw new Error("fixture requester missing");
@@ -492,6 +501,15 @@ describe("Game screen", () => {
     expect(dialog.textContent).toContain(`${requester.name} wants a rematch`);
     expect(dialog.querySelector(".rematch-avatar img")).toBeTruthy();
     expect(container.querySelector(".rematch-highlight")).toBeTruthy();
+    // Name and avatar can change before accepting.
+    fireEvent.click(within(dialog).getByRole("button", { name: "Change name or avatar" }));
+    const field = within(dialog).getByLabelText("Your name");
+    fireEvent.input(field, { target: { value: requester.name.toUpperCase() } });
+    expect(dialog.textContent).toContain("already has that name");
+    fireEvent.input(field, { target: { value: "Zed" } });
+    fireEvent.focusOut(field);
+    expect(sent).toContainEqual(expect.objectContaining({ type: "profile", name: "Zed" }));
+    expect(rememberedName()).toBe("Zed");
     fireEvent.click(screen.getByRole("button", { name: "Accept Rematch" }));
     expect(sent).toContainEqual({ type: "rematchAccept" });
     act(() => applyRematch(null));

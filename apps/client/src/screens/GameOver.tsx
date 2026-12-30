@@ -5,11 +5,13 @@ import type { ComponentChildren, ComponentType } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { AvatarHover } from "../components/AvatarHover";
 import { Button } from "../components/Button";
+import { EditSelf } from "../components/EditSelf";
 import { CrownIcon, TieIcon } from "../components/icons";
 import { RematchPopup } from "../components/RematchPopup";
 import type { ResultsRevealProps } from "../components/ResultsReveal";
 import { rankNumbers, rankPlayers, ScoreTable } from "../components/ScoreTable";
 import { Sheet } from "../components/Sheet";
+import { SwitchGame } from "../components/SwitchGame";
 import { useModalTrap } from "../fx/modal";
 import { hasCard, seatInfo, tieInfo } from "../game/model";
 import { endReasonText } from "../game/status";
@@ -198,6 +200,12 @@ export function GameOver({
           <Button onClick={() => setShowFullCards(true)}>{t("celebrate.showCards")}</Button>
           {actions}
         </div>
+        {eligible && !celebrating && !rematch ? (
+          <>
+            <SwitchGame view={view} send={send} />
+            <EditSelf view={view} send={send} />
+          </>
+        ) : null}
       </section>
       {celebrating && Reveal ? (
         <Reveal

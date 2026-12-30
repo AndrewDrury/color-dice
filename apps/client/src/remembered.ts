@@ -18,6 +18,8 @@ import { defaultTheme, getPrefs, setPrefs } from "./prefs";
 import { listSessions } from "./session";
 
 export const REMEMBERED_KEY = "colorDice:remembered";
+/** Name and avatar shared by every game on the site (same origin): the last change wins. */
+export const PLAYER_KEY = "games:player";
 /** Most recent rooms whose password is kept. */
 export const MAX_ROOM_PASSWORDS = 20;
 
@@ -111,6 +113,13 @@ function load(): Remembered {
     // Corrupt JSON: treat as empty.
     memory = sanitizeRemembered(null);
   }
+  try {
+    const player = sanitizeRemembered(JSON.parse(ls.getItem(PLAYER_KEY) ?? "null"));
+    if (player.name) memory.name = player.name;
+    if (player.profile) memory.profile = player.profile;
+  } catch {
+    // Corrupt JSON: keep this game's own copy.
+  }
   return clone(memory);
 }
 
@@ -128,6 +137,8 @@ function save(r: Remembered): void {
       r.maxPlayers === DEFAULT_MAX_PLAYERS;
     if (empty) ls.removeItem(REMEMBERED_KEY);
     else ls.setItem(REMEMBERED_KEY, JSON.stringify(r));
+    if (r.name || r.profile)
+      ls.setItem(PLAYER_KEY, JSON.stringify({ name: r.name, profile: r.profile }));
   } catch {
     // Quota exceeded or storage blocked: the in-memory copy still works for this tab.
   }
@@ -176,6 +187,12 @@ export function rememberMaxPlayers(maxPlayers: number): void {
 export function rememberProfile(profile: Profile): void {
   const r = load();
   save({ ...r, profile });
+}
+
+/** Keep a name changed between games for the next create/join. */
+export function rememberName(name: string): void {
+  save({ ...load(), name });
+  setPrefs({ lastName: name });
 }
 
 /** Password saved for a room this device is seated in, else "". */
@@ -231,6 +248,7 @@ export function clearRemembered(): void {
   if (ls) {
     try {
       ls.removeItem(REMEMBERED_KEY);
+      ls.removeItem(PLAYER_KEY);
     } catch {
       // Storage blocked: nothing persisted anyway.
     }

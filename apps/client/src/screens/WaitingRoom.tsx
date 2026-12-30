@@ -14,7 +14,6 @@ import { ChatControls, ChatLayer } from "../components/ChatButton";
 import { InviteButton } from "../components/CopyButton";
 import { Dialog } from "../components/Dialog";
 import { FieldError, requestErrorText } from "../components/Field";
-import { ProfileField } from "../components/ProfileField";
 import { RoomSettings } from "../components/RoomSettings";
 import { type Seat, SeatList } from "../components/SeatList";
 import { SelfBadge } from "../components/SelfBadge";
@@ -51,6 +50,12 @@ export function WaitingRoom({ code }: WaitingRoomProps) {
   const view: ViewMessage | null = storeView?.code === code ? storeView : null;
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [panel, setPanel] = useState<Panel>(null);
+  const [EditFields, setEditFields] = useState<
+    typeof import("../components/EditSelf").EditSelfFields | null
+  >(null);
+  useEffect(() => {
+    void import("../components/EditSelf").then((m) => setEditFields(() => m.EditSelfFields));
+  }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
@@ -258,18 +263,7 @@ export function WaitingRoom({ code }: WaitingRoomProps) {
 
       {view ? (
         <section class="card" aria-label={t("profile.title")}>
-          {mine?.profile ? (
-            <ProfileField
-              value={mine.profile}
-              taken={view.seats
-                .filter((s) => s !== mine && !s.left)
-                .map((s) => s.profile?.color ?? "")}
-              onChange={(p) => {
-                send({ type: "profile", profile: p });
-                rememberProfile(p);
-              }}
-            />
-          ) : null}
+          {EditFields ? <EditFields view={view} send={send} /> : null}
         </section>
       ) : null}
 

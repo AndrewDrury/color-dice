@@ -57,7 +57,21 @@ export default defineConfig({
         `npx vite build --outDir node_modules/.e2e-dist-${CLIENT_PORT} --emptyOutDir && ` +
         `npx vite preview --outDir node_modules/.e2e-dist-${CLIENT_PORT} --port ${CLIENT_PORT} --strictPort`,
       cwd: `${ROOT}apps/client`,
-      env: { VITE_SERVER_URL: SERVER_URL },
+      env: {
+        VITE_SERVER_URL: SERVER_URL,
+        // Color Dice stands in for the site's other game, under another name.
+        VITE_OTHER_GAMES: JSON.stringify([
+          {
+            id: "twin",
+            name: "Twin Dice",
+            url: "/",
+            server: SERVER_URL,
+            sessions: "colorDice:sessions",
+            min: 2,
+            max: 5,
+          },
+        ]),
+      },
       url: CLIENT_URL,
       reuseExistingServer: REUSE,
       timeout: 120_000,

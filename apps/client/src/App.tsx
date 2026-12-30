@@ -9,7 +9,6 @@ import { useRoute } from "./router";
 import { Game } from "./screens/Game";
 import { Home } from "./screens/Home";
 import { Placeholder } from "./screens/Placeholder";
-import { Reclaim } from "./screens/Reclaim";
 import { WaitingRoom } from "./screens/WaitingRoom";
 import { useAppState } from "./store";
 import { useDocumentTitle } from "./useDocumentTitle";
@@ -44,6 +43,9 @@ export function App() {
   const { status, view } = useAppState();
   const [DemoScreen, setDemoScreen] = useState<ComponentType | null>(null);
   const [CreateScreen, setCreateScreen] = useState<ComponentType | null>(null);
+  const [ReclaimScreen, setReclaimScreen] = useState<ComponentType<{
+    code: string | null;
+  }> | null>(null);
   const [InviteScreen, setInviteScreen] = useState<ComponentType<{ code: string }> | null>(null);
   useDocumentTitle(route, route.code !== null && view?.code === route.code ? view : null);
   useEffect(() => {
@@ -59,6 +61,10 @@ export function App() {
     } else if (route.screen === "invite") {
       void import("./screens/InviteJoin").then((m) => {
         if (alive) setInviteScreen(() => m.InviteJoin);
+      });
+    } else if (route.screen === "reclaim") {
+      void import("./screens/Reclaim").then((m) => {
+        if (alive) setReclaimScreen(() => m.Reclaim);
       });
     }
     return () => {
@@ -84,7 +90,7 @@ export function App() {
         route.code && InviteScreen ? <InviteScreen key={route.code} code={route.code} /> : null;
       break;
     case "reclaim":
-      screen = <Reclaim key={route.code ?? ""} code={route.code} />;
+      screen = ReclaimScreen ? <ReclaimScreen key={route.code ?? ""} code={route.code} /> : null;
       break;
     case "waiting":
       screen = route.code ? <WaitingRoom key={route.code} code={route.code} /> : null;

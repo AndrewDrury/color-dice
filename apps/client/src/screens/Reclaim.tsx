@@ -1,12 +1,7 @@
-import {
-  CODE_ALPHABET,
-  CODE_LENGTH,
-  GameCodeSchema,
-  PLAYER_NAME_MAX,
-  ReclaimReqSchema,
-} from "@cd/protocol";
+import { CODE_LENGTH, GameCodeSchema, PLAYER_NAME_MAX, ReclaimReqSchema } from "@cd/protocol";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { getMe, reclaimSeat } from "../api";
+import { cleanCode } from "../cleanCode";
 import { Button } from "../components/Button";
 import { Field, FieldError, issuesByField, requestErrorText } from "../components/Field";
 import { PasswordField } from "../components/PasswordField";
@@ -20,16 +15,6 @@ const fieldText = (): Record<string, string> => ({
   name: t("field.nameReclaim"),
   password: t("field.password"),
 });
-
-/** Upper-case and keep only game-code characters (max 5). */
-export function cleanCode(raw: string): string {
-  let out = "";
-  for (const ch of raw.toUpperCase()) {
-    if (CODE_ALPHABET.includes(ch)) out += ch;
-    if (out.length === CODE_LENGTH) break;
-  }
-  return out;
-}
 
 export interface ReclaimProps {
   code: string | null;

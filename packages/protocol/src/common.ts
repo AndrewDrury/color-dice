@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   CODE_ALPHABET,
   CODE_LENGTH,
+  INVITE_KEY_LENGTH,
   NAME_RAW_MAX,
   PASSWORD_MAX,
   PASSWORD_MIN,
@@ -40,6 +41,21 @@ function cleanedName(min: number, max: number) {
 
 /** Player name: cleaned with `cleanName`, then 1–30 chars. Output is the cleaned value. */
 export const PlayerNameSchema = cleanedName(PLAYER_NAME_MIN, PLAYER_NAME_MAX);
+/** Invite key (K2.1): base64url, 43 chars. Travels only in the URL fragment and message bodies. */
+export const InviteKeySchema = z
+  .string()
+  .regex(new RegExp(`^[A-Za-z0-9_-]{${INVITE_KEY_LENGTH}}$`), "invalid invite");
+
+/** Another game of the site and the room opened there, for a rematch that changes games. */
+export const SwitchToSchema = z
+  .object({
+    game: z.string().regex(/^[a-z0-9-]{1,40}$/),
+    code: GameCodeSchema,
+    invite: InviteKeySchema,
+  })
+  .strict();
+export type SwitchTo = z.infer<typeof SwitchToSchema>;
+
 /** Room name: cleaned with `cleanName`, then 3–50 chars. Output is the cleaned value. */
 export const RoomNameSchema = cleanedName(ROOM_NAME_MIN, ROOM_NAME_MAX);
 

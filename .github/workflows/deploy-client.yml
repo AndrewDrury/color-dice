@@ -47,6 +47,7 @@ jobs:
           VITE_BASE: /${{ github.event.repository.name }}/
           VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
           VITE_LOBBY_URL: ${{ vars.VITE_LOBBY_URL }}
+          VITE_OTHER_GAMES: ${{ vars.VITE_OTHER_GAMES }}
           VITE_DEPLOY_VERSION: ${{ github.run_number }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

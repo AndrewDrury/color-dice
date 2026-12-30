@@ -1,5 +1,5 @@
 import { createGame, type DiceSource, toJSON } from "@cd/engine";
-import type { ErrorCode, RematchOffer } from "@cd/protocol";
+import type { ErrorCode, RematchOffer, SwitchTo } from "@cd/protocol";
 import { REMATCH_OFFER_TTL_MS, REMATCH_RATE_MS } from "@cd/protocol";
 import type { Env } from "./env";
 import { isOnline } from "./room-lobby-ops";
@@ -71,6 +71,7 @@ export class RoomRematch {
       fromProfile: offer.fromProfile,
       accepted: [...offer.accepted],
       expiresAt: offer.expiresAt,
+      ...(offer.to ? { to: offer.to } : {}),
     } satisfies RematchOffer;
   }
 
@@ -79,6 +80,7 @@ export class RoomRematch {
     seats: SeatRecord[],
     reason?: "started" | "declined" | "cancelled" | "expired",
     by?: string,
+    to?: SwitchTo,
   ): Promise<void> {
     const now = this.d.now();
     let offer = await this.d.store.getRematch();
@@ -100,6 +102,7 @@ export class RoomRematch {
           offer: payload,
           ...(reason ? { reason } : {}),
           ...(by ? { by } : {}),
+          ...(to ? { to } : {}),
         });
       }
     }
@@ -110,6 +113,7 @@ export class RoomRematch {
     seatId: string,
     meta: RoomMeta,
     seats: SeatRecord[],
+    to?: SwitchTo,
   ): Promise<ErrorCode | null> {
     const me = seats.find((s) => s.seatId === seatId);
     if (!me || me.seatIndex === null || me.left === true || me.kind === "cpu") return "E_NOT_HOST";
@@ -120,7 +124,8 @@ export class RoomRematch {
     const now = this.d.now();
     const current = await this.d.store.getRematch();
     if (current && current.expiresAt > now) {
-      if (current.fromSeatId === seatId) {
+      // Your own offer again, or two different proposals at once: show the one that is up.
+      if (current.fromSeatId === seatId || current.to?.game !== to?.game) {
         await this.broadcastOffer(meta, seats);
         return null;
       }
@@ -140,6 +145,7 @@ export class RoomRematch {
       accepted: [seatId],
       sentAt: now,
       expiresAt: now + REMATCH_OFFER_TTL_MS,
+      ...(to ? { to } : {}),
     });
     await this.d.rearm();
     await this.broadcastOffer(meta, seats);
@@ -198,6 +204,8 @@ export class RoomRematch {
     this.requests.delete(offer.fromSeatId);
     await this.d.store.putRematch(null);
     await this.d.rearm();
+    // Another game: this room stays finished and everyone moves on.
+    if (offer.to) return this.broadcastOffer(meta, seats, "started", undefined, offer.to);
     const ordered = [...seats]
       .filter((s) => s.seatIndex !== null && s.left !== true)
       .sort((a, b) => (a.seatIndex as number) - (b.seatIndex as number));

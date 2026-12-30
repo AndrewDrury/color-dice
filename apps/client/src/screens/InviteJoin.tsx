@@ -8,6 +8,7 @@ import { errorText, t, useT } from "../i18n";
 import { rememberedName, rememberedProfile, rememberSubmit } from "../remembered";
 import { getPendingInvite, navigate } from "../router";
 import { saveSession } from "../session";
+import { takeAutoJoin } from "../switchGame";
 import { useTakenColors } from "../takenColors";
 
 /**
@@ -36,10 +37,8 @@ export function InviteJoin({ code }: { code: string }) {
   useEffect(() => {
     if (key === null) navigate("join", code);
   }, [key, code]);
-  if (key === null) return null;
-
-  const submit = async (e: Event) => {
-    e.preventDefault();
+  const submit = async (e?: Event) => {
+    e?.preventDefault();
     if (busy) return;
     setFormError(null);
     const parsed = JoinReqSchema.safeParse({ name, invite: key, profile });
@@ -97,6 +96,12 @@ export function InviteJoin({ code }: { code: string }) {
       if (alive.current) setBusy(false);
     }
   };
+
+  // Sent here with the whole table from another game: join right away.
+  useEffect(() => {
+    if (key !== null && name && takeAutoJoin(code)) void submit();
+  }, []);
+  if (key === null) return null;
 
   return (
     <main class="stack" style={{ paddingBlock: "var(--s6)" }}>

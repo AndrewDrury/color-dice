@@ -67,6 +67,19 @@ describe("profile", () => {
     expect(c.view().seats[0]?.profile).toEqual(profile);
   });
 
+  it("the name can change with it, unless another seat has that name", async () => {
+    const cr = await api("POST", "/api/games", { body: body() });
+    const host = (await cr.json()) as AuthRes;
+    await api("POST", `/api/games/${host.code}/join`, { body: { name: "Bo", password: PASSWORD } });
+    const c = await connect(host.code, host.token);
+    const profile = { color: "violet", cat: "cat-gif" };
+    c.send({ type: "profile", profile, name: "  Zed  " });
+    await c.until(() => c.view().seats[0]?.name === "Zed");
+    c.send({ type: "profile", profile, name: "bo" });
+    expect((await c.next("error")).code).toBe("E_NAME_TAKEN");
+    expect(c.view().seats[0]?.name).toBe("Zed");
+  });
+
   it("is absent from the public room list", async () => {
     const cr = await api("POST", "/api/games", {
       body: body({ roomName: "Public cats", profile: { color: "pink", cat: "cat-gif" } }),

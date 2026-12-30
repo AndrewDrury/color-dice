@@ -8,6 +8,7 @@ import {
 } from "@cd/protocol";
 import { useEffect, useState } from "preact/hooks";
 import { ApiError, getMe } from "../api";
+import { cleanCode } from "../cleanCode";
 import { Button } from "../components/Button";
 import { Field } from "../components/Field";
 import { GameList } from "../components/GameList";
@@ -19,7 +20,6 @@ import { navigate, type Route } from "../router";
 import { forgetSession, getSession, listSessions, type Session } from "../session";
 import { LobbySocket, type SocketStatus } from "../ws";
 import { JoinDialog } from "./JoinDialog";
-import { cleanCode } from "./Reclaim";
 
 type MySession = { code: string } & Session;
 
